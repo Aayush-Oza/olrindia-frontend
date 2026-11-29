@@ -1,11 +1,13 @@
 /* ============================================================
-   OLR INDIA – VENDOR PRODUCTS JS  v9
+   OLR INDIA – VENDOR PRODUCTS JS  v10
    Requires: vendor-nav.js, vendor-upgrade.js
+   Pricing rules (which rent fields a category allows) and item
+   conditions come from the backend - nothing is hardcoded here.
    ============================================================ */
 
 // ── State ─────────────────────────────────────────────────────
 let allProducts = [];
-let CATEGORIES  = {};
+let CATEGORIES  = {};   // { "Category": { subcategories: [...], pricing_fields: ["per_day", ...] } }
 let CONDITIONS  = [];
 let editingId   = null;
 let currentListingType = 'rent';
@@ -15,6 +17,13 @@ let currentListingType = 'rent';
 const photoSlots = [null, null, null, null, null];
 let previewProductId        = null;
 let originalProductSnapshot = null;
+
+// Escapes text before it is placed into innerHTML
+function escProductText(str) {
+  return String(str ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
 
 // ── Suspended banner ──────────────────────────────────────────
 function renderSuspendedBanner() {
@@ -96,7 +105,7 @@ function initCategoryDropdown() {
 }
 
 function setCategoryValue(val, label) {
-  document.getElementById('modalCategory').value          = val;
+  document.getElementById('modalCategory').value            = val;
   document.getElementById('modalCategoryLabel').textContent = label;
   document.getElementById('modalCategoryDropdown').classList.remove('open');
   // reset subcategory
@@ -125,18 +134,19 @@ function setCategoryValue(val, label) {
 }
 
 function setSubcategoryValue(val, label) {
-  document.getElementById('modalSubcategory').value             = val;
-  document.getElementById('modalSubcategoryLabel').textContent  = label;
+  document.getElementById('modalSubcategory').value            = val;
+  document.getElementById('modalSubcategoryLabel').textContent = label;
   document.getElementById('modalSubcategoryDropdown')?.classList.remove('open');
 }
 
-// ── Load conditions ───────────────────────────────────────────
+// ── Load conditions (from backend only) ───────────────────────
 async function loadConditions() {
   try {
     const res = await apiRequest('/auth/vendor/conditions', 'GET');
     if (res.success && Array.isArray(res.conditions)) CONDITIONS = res.conditions;
-  } catch (_) {
-    CONDITIONS = ['Brand New', 'Like New', 'Good', 'Fair', 'For Parts'];
+  } catch (_) { /* handled below */ }
+  if (!CONDITIONS.length) {
+    toastError('Could not load item conditions. Please refresh the page.');
   }
   renderConditionChips();
 }
@@ -146,7 +156,7 @@ function renderConditionChips(selectedValue = '') {
   if (!grid) return;
   grid.innerHTML = CONDITIONS.map(c =>
     `<button type="button" class="condition-chip${c === selectedValue ? ' selected' : ''}"
-      onclick="selectCondition('${c}')">${c}</button>`
+      onclick="selectCondition('${escProductText(c)}')">${escProductText(c)}</button>`
   ).join('');
   document.getElementById('modalCondition').value = selectedValue;
 }
@@ -181,36 +191,14 @@ function setListingType(type) {
   }
 }
 
-// ── Rent field visibility by category ────────────────────────
-const RENT_FIELDS_BY_CATEGORY = {
-  "Passenger Vehicles":               ["hour","km","day","month"],
-  "Bikes & Scooters":                 ["hour","km","day","month"],
-  "Commercial Vehicles":              ["hour","km","day","month"],
-  "Cargo & Shipping":                 ["hour","km","day","month"],
-  "Construction Equipment":           ["hour","day","month"],
-  "Furniture & Home Appliances":      ["day","month"],
-  "Photography & Content Creator Gear": ["hour","day"],
-  "Events & Weddings":                ["hour","day"],
-  "Fashion & Designer Wear":          ["day"],
-  "Agricultural Equipment":           ["hour","day","month"],
-  "Medical Equipment":                ["hour","day","month"],
-  "Baby & Kids Gear":                 ["day","month"],
-  "Adventure & Trekking Gear":        ["day","month"],
-  "Sports & Fitness Equipment":       ["hour","day","month"],
-  "Electrical & Power Tools":         ["hour","day","month"],
-  "Tools & Tackles":                  ["hour","day","month"],
-  "Properties":                       ["day","month"],
-  "Industrial Equipment":             ["hour","day","month"],
-  "Warehouse & Storage":              ["day","month"],
-  "Machineries":                      ["hour","day","month"],
-  "Musical Instruments":              ["day","month"],
-  "Office & Business Essentials":     ["day","month"],
-};
-
+// ── Rent field visibility (rules come from the backend) ───────
+// Backend sends e.g. pricing_fields: ["per_day", "per_km"]
+// -> we show only the matching inputs: day + km.
 function updateRentFields() {
   const cat     = document.getElementById('modalCategory').value;
-  const allowed = RENT_FIELDS_BY_CATEGORY[cat] || ["day","month"];
-  ["hour","km","day","month"].forEach(field => {
+  const allowed = (CATEGORIES[cat]?.pricing_fields || ['per_day'])
+    .map(f => f.replace('per_', ''));
+  ['hour', 'km', 'day', 'month'].forEach(field => {
     const wrap  = document.getElementById(`rentWrap_${field}`);
     const input = document.querySelector(`[name="rent_per_${field}"]`);
     if (!wrap || !input) return;
@@ -337,7 +325,7 @@ function renderExpiryBanner(banner) {
   }
   if (!banner || !banner.show) { el.style.display = 'none'; return; }
   el.style.cssText = `display:flex;align-items:center;justify-content:space-between;background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13.5px;gap:12px;flex-wrap:wrap;`;
-  el.innerHTML = `<span>⚠️ ${banner.message}</span><button class="btn btn-primary" style="width:auto;padding:8px 16px;flex-shrink:0;font-size:13px;" onclick="openUpgradeModal()">Renew Now</button>`;
+  el.innerHTML = `<span>⚠️ ${escProductText(banner.message)}</span><button class="btn btn-primary" style="width:auto;padding:8px 16px;flex-shrink:0;font-size:13px;" onclick="openUpgradeModal()">Renew Now</button>`;
 }
 
 function renderProducts() {
@@ -356,7 +344,7 @@ function renderProducts() {
 
   grid.innerHTML = allProducts.map(p => {
     const img = p.images && p.images[0]
-      ? `<img class="product-img" src="${p.images[0]}" alt="${p.name}" loading="lazy">`
+      ? `<img class="product-img" src="${escProductText(p.images[0])}" alt="${escProductText(p.name)}" loading="lazy">`
       : `<div class="product-img-placeholder">📦</div>`;
 
     const interestText = (p.click_count || 0) > 0
@@ -370,13 +358,13 @@ function renderProducts() {
     const typeBadge = `<span class="product-type-badge ${isSell ? 'sell' : 'rent'}">${isSell ? 'For Sale' : 'For Rent'}</span>`;
 
     const conditionBadge = isSell && p.condition
-      ? `<span style="font-size:11px;background:#f0fdf4;color:#15803d;border-radius:20px;padding:2px 8px;font-weight:600;">${p.condition}</span>`
+      ? `<span style="font-size:11px;background:#f0fdf4;color:#15803d;border-radius:20px;padding:2px 8px;font-weight:600;">${escProductText(p.condition)}</span>`
       : '';
 
     const strikeBanner = isAdminFlagged ? `
       <div style="background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:10px 12px;border-radius:6px;margin:8px 0;font-size:13px;">
         <strong>Removed by Admin</strong><br>
-        Reason: ${p.strike_reason || 'Policy violation'}<br>
+        Reason: ${escProductText(p.strike_reason || 'Policy violation')}<br>
         Edit this product to bring it back live.
         <strong style="display:block;margin-top:4px;">${daysLeft} day${daysLeft === 1 ? '' : 's'} left before permanent deletion.</strong>
       </div>` : '';
@@ -403,12 +391,12 @@ function renderProducts() {
         <div class="product-body">
           ${strikeBanner}${expiredBanner}
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <div class="product-cat">${p.category || ''}</div>
+            <div class="product-cat">${escProductText(p.category || '')}</div>
             ${typeBadge}
             ${conditionBadge}
           </div>
-          <div class="product-title">${p.name}</div>
-          <div class="product-desc">${p.description || 'No description.'}</div>
+          <div class="product-title">${escProductText(p.name)}</div>
+          <div class="product-desc">${escProductText(p.description || 'No description.')}</div>
           <div class="product-meta">
             <div class="product-price">${priceLine(p)}</div>
             <div class="product-interest">${interestText}</div>
@@ -459,15 +447,16 @@ function renderPreviewModal(productId) {
 
   const images = Array.isArray(p.images) ? p.images : [];
   const isSell = p.listing_type === 'sell';
+  const safeName = escProductText(p.name);
 
   let imagesHtml = '';
   if (images.length) {
-    const mainImg = `<img src="${images[0]}" alt="${p.name}"
+    const mainImg = `<img src="${escProductText(images[0])}" alt="${safeName}"
       style="width:100%;height:240px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--c-border-soft);">`;
     const extraImgs = images.length > 1
       ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
           ${images.slice(1).map(url =>
-            `<img src="${url}" alt="${p.name}"
+            `<img src="${escProductText(url)}" alt="${safeName}"
               style="width:76px;height:76px;object-fit:cover;border-radius:6px;border:1px solid var(--c-border-soft);">`
           ).join('')}
          </div>`
@@ -486,7 +475,7 @@ function renderPreviewModal(productId) {
       ? `<div style="font-size:16px;font-weight:700;color:#15803d;margin:10px 0 4px;">₹${Number(p.selling_price).toLocaleString('en-IN')} <span style="font-size:13px;font-weight:500;color:var(--c-ink-soft);">selling price</span></div>`
       : '<div style="font-size:13px;color:var(--c-ink-faint);margin:10px 0 4px;">Price not set</div>';
     if (p.condition)
-      priceHtml += `<div style="font-size:13px;margin-bottom:8px;">Condition: <span style="font-weight:600;color:#15803d;">${p.condition}</span></div>`;
+      priceHtml += `<div style="font-size:13px;margin-bottom:8px;">Condition: <span style="font-weight:600;color:#15803d;">${escProductText(p.condition)}</span></div>`;
   } else {
     const rows = [
       p.rent_per_hour  ? `₹${p.rent_per_hour} / hour`   : null,
@@ -504,7 +493,7 @@ function renderPreviewModal(productId) {
   const adminBanner = p.deactivated_by === 'admin' ? `
     <div style="background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:12px 14px;border-radius:6px;margin:14px 0 0;font-size:13px;">
       <strong>Removed by Admin</strong><br>
-      Reason: ${p.strike_reason || 'Policy violation'}<br>
+      Reason: ${escProductText(p.strike_reason || 'Policy violation')}<br>
       <strong>${p.edit_days_remaining ?? 0} day(s) left</strong> — edit to bring it back live, or it will be permanently deleted.
     </div>` : '';
 
@@ -514,12 +503,12 @@ function renderPreviewModal(productId) {
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
       ${statusBadgeHtml}
       ${typeBadgeHtml}
-      <span class="product-cat" style="margin:0;font-size:12px;">${p.category || ''}${p.subcategory ? ' · ' + p.subcategory : ''}</span>
+      <span class="product-cat" style="margin:0;font-size:12px;">${escProductText(p.category || '')}${p.subcategory ? ' · ' + escProductText(p.subcategory) : ''}</span>
     </div>
-    <h3 style="margin:0 0 6px;font-size:17px;font-weight:700;color:var(--c-ink);">${p.name}</h3>
-    <p style="font-size:13.5px;color:var(--c-ink-soft);line-height:1.55;margin:0 0 4px;">${p.description || 'No description.'}</p>
+    <h3 style="margin:0 0 6px;font-size:17px;font-weight:700;color:var(--c-ink);">${safeName}</h3>
+    <p style="font-size:13.5px;color:var(--c-ink-soft);line-height:1.55;margin:0 0 4px;">${escProductText(p.description || 'No description.')}</p>
     ${priceHtml}
-    ${locationStr ? `<div style="font-size:12.5px;color:var(--c-ink-faint);margin-bottom:6px;">${locationStr}</div>` : ''}
+    ${locationStr ? `<div style="font-size:12.5px;color:var(--c-ink-faint);margin-bottom:6px;">${escProductText(locationStr)}</div>` : ''}
     <div style="font-size:12.5px;color:#B5790A;font-weight:600;margin-bottom:4px;">
       ${(p.click_count || 0) > 0 ? `${p.click_count} ${p.click_count === 1 ? 'person' : 'people'} viewed this` : 'Not viewed yet'}
     </div>`;
