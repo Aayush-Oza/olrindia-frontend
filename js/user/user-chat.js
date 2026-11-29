@@ -33,7 +33,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Deep-link conversation id in URL: /user/chat?conv=<id>
   const params = new URLSearchParams(location.search);
-  const convId = params.get('conv');
+  const hashMatch = location.hash.match(/^#chat=(.+)$/);
+  const convId = params.get('conv') || (hashMatch ? decodeURIComponent(hashMatch[1]) : null);
 
   listenToUnreadBadge();
   renderChatList();
