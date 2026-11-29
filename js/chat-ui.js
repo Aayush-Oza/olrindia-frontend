@@ -5,27 +5,33 @@
    api.js, helpers.js, and chat.js.
    ============================================================ */
 
-let chatUnsubList = null;
-
 let chatContext = 'dashboard'; // 'dashboard' (default) or 'product' - set by product.js
+
+// Escapes text for safe use in HTML, including inside "quoted" attributes
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
 
 function openChatOverlay() {
   stopChatListeners();
-  document.getElementById('chatOverlay').classList.add('open');
-  document.getElementById('chatThreadView').classList.remove('active');
+  document.getElementById('chatOverlay')?.classList.add('open');
+  document.getElementById('chatThreadView')?.classList.remove('active');
 }
 
 function closeChatOverlay() {
-  document.getElementById('chatOverlay').classList.remove('open');
+  document.getElementById('chatOverlay')?.classList.remove('open');
   stopChatListeners();
   history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
 function backToChatList() {
-  document.querySelector('.dash-nav').style.display = '';
+  const dashNav = document.querySelector('.dash-nav');
+  if (dashNav) dashNav.style.display = '';
   document.getElementById('panel-chat')?.classList.remove('thread-open');
   document.getElementById('panel-chats')?.classList.remove('thread-open');
-  document.getElementById('chatThreadView').classList.remove('active');
+  document.getElementById('chatThreadView')?.classList.remove('active');
   stopChatListeners();
 
   if (chatContext === 'product') {
@@ -42,6 +48,7 @@ function backToChatList() {
 // ── Render conversation list ─────────────────────────────────
 function renderChatList() {
   const body = document.getElementById('chatListBody');
+  if (!body) return;
 
   listenToMyConversations(convos => {
     renderChatListItems(convos, body);
@@ -64,24 +71,24 @@ function renderChatListItems(convos, body) {
     const otherName = isUserSide ? (c.vendor_name || 'Vendor') : (c.user_name || 'User');
     const otherPhoto = isUserSide ? c.vendor_photo : c.user_photo;
     const unread = isUserSide ? (c.unread_count_user || 0) : (c.unread_count_vendor || 0);
-    const initials = getInitials(otherName);
+    const initials = escapeHtml(getInitials(otherName));
     const avatarHTML = otherPhoto
-      ? `<img src="${otherPhoto}" alt="${otherName}">`
+      ? `<img src="${escapeHtml(otherPhoto)}" alt="${escapeHtml(otherName)}">`
       : `<span>${initials}</span>`;
     const timeStr = formatChatTime(c.last_message_at);
 
     return `
-      <div class="chat-list-item" onclick="openThread('${c.id}')">
+      <div class="chat-list-item" onclick="openThread('${escapeHtml(c.id)}')">
         <div class="chat-list-avatar">${avatarHTML}</div>
         <div class="chat-list-info">
           <div class="chat-list-name-row">
-            <span class="chat-list-name">${otherName}</span>
+            <span class="chat-list-name">${escapeHtml(otherName)}</span>
             <span class="chat-list-time">${timeStr}</span>
           </div>
           <div class="chat-list-last-row">
             <div class="chat-list-last-col">
-              <div class="chat-list-last-msg">${c.last_message || 'Say hi 👋'}</div>
-              ${c.current_product_name ? `<div class="chat-list-product">📦 ${c.current_product_name}</div>` : ''}
+              <div class="chat-list-last-msg">${escapeHtml(c.last_message || 'Say hi 👋')}</div>
+              ${c.current_product_name ? `<div class="chat-list-product">📦 ${escapeHtml(c.current_product_name)}</div>` : ''}
             </div>
             ${unread > 0 ? `<span class="chat-list-unread-badge">${unread}</span>` : ''}
           </div>
@@ -114,8 +121,9 @@ async function openThread(convId) {
   activeConvId = convId;
   const tabName = chatRole === 'vendor' ? 'chats' : 'chat';
   history.replaceState(null, '', '#' + tabName + '=' + convId);
-  document.getElementById('chatThreadView').classList.add('active');
-  document.getElementById('chatThreadBody').innerHTML = '';
+  document.getElementById('chatThreadView')?.classList.add('active');
+  const threadBody = document.getElementById('chatThreadBody');
+  if (threadBody) threadBody.innerHTML = '';
 
   listenToConversation(convId, (convo) => {
     currentThreadConvo = convo;
@@ -134,24 +142,31 @@ function renderThreadHeader(convo) {
   const otherPhoto = isUserSide ? convo.vendor_photo : convo.user_photo;
   const otherTyping = isUserSide ? convo.vendor_typing : convo.user_typing;
 
-  document.getElementById('chatThreadAvatar').innerHTML = otherPhoto
-    ? `<img src="${otherPhoto}" alt="${otherName}">`
-    : `<span>${getInitials(otherName)}</span>`;
-  document.getElementById('chatThreadName').textContent = otherName;
-
+  const avatarEl = document.getElementById('chatThreadAvatar');
+  const nameEl = document.getElementById('chatThreadName');
   const statusEl = document.getElementById('chatThreadStatus');
-  if (otherTyping) {
-    statusEl.textContent = 'typing…';
-    statusEl.classList.add('typing');
-  } else {
-    statusEl.textContent = '';
-    statusEl.classList.remove('typing');
+
+  if (avatarEl) {
+    avatarEl.innerHTML = otherPhoto
+      ? `<img src="${escapeHtml(otherPhoto)}" alt="${escapeHtml(otherName)}">`
+      : `<span>${escapeHtml(getInitials(otherName))}</span>`;
+  }
+  if (nameEl) nameEl.textContent = otherName;
+
+  if (statusEl) {
+    if (otherTyping) {
+      statusEl.textContent = 'typing…';
+      statusEl.classList.add('typing');
+    } else {
+      statusEl.textContent = '';
+      statusEl.classList.remove('typing');
+    }
   }
 }
 
 function renderThreadMessages(messages) {
   const body = document.getElementById('chatThreadBody');
-  const wasNearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+  if (!body) return;
 
   let lastDate = null;
   let lastProductId = null;
@@ -187,9 +202,7 @@ function renderThreadMessages(messages) {
   });
 
   body.innerHTML = html;
-  if (wasNearBottom || true) {
-    body.scrollTop = body.scrollHeight;
-  }
+  body.scrollTop = body.scrollHeight;
 }
 
 function renderTick(status) {
@@ -210,23 +223,16 @@ function formatChatDateDivider(date) {
   return date.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
 // ── Input bar: send + typing ─────────────────────────────────
 const chatInputEl = document.getElementById('chatInput');
 const chatSendBtn = document.getElementById('chatSendBtn');
 
 chatInputEl?.addEventListener('input', () => {
-  // Text/numbers only - strip anything else as they type (no attachments, no weird chars)
   if (activeConvId) notifyTyping(activeConvId);
 });
 
 chatInputEl?.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
+  if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault();
     sendFromInput();
   }
@@ -235,13 +241,22 @@ chatInputEl?.addEventListener('keydown', (e) => {
 chatSendBtn?.addEventListener('click', sendFromInput);
 
 async function sendFromInput() {
+  if (!chatInputEl) return;
   const text = chatInputEl.value.trim();
   if (!text || !activeConvId) return;
   chatInputEl.value = '';
-  await sendChatMessage(activeConvId, text);
+  try {
+    const ok = await sendChatMessage(activeConvId, text);
+    if (ok === false) chatInputEl.value = text; // give the text back if it wasn't sent
+  } catch (err) {
+    console.error('Send failed:', err);
+    chatInputEl.value = text;
+    toastError('Message could not be sent. Please try again.');
+  }
 }
+
 // ── Safety cleanup on page unload ──────────────────────────────
 window.addEventListener('beforeunload', () => {
   stopChatListeners();
-  if (chatUnsubList) chatUnsubList();
+  if (chatUnsubUnread) { chatUnsubUnread(); chatUnsubUnread = null; }
 });

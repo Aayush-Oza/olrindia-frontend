@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const ok = await initChatAuth('user');
   if (!ok) return;
 
-  // Check for deep-link conversation id in URL: /user/chat?conv=<id>
+  // Deep-link conversation id in URL: /user/chat?conv=<id>
   const params = new URLSearchParams(location.search);
   const convId = params.get('conv');
 
@@ -41,7 +41,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (convId) {
     const convRef = window.fsDoc(window.db, 'conversations', convId);
     const snap = await window.fsGetDoc(convRef);
-    if (snap.exists()) {
+    // Open the thread if it exists, OR if it's a brand-new conversation
+    // started from a product page (details were carried over in sessionStorage)
+    if (snap.exists() || loadPendingConvMeta(convId)) {
       openThread(convId);
     } else {
       history.replaceState(null, '', window.location.pathname);

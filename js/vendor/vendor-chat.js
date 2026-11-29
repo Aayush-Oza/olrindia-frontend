@@ -19,8 +19,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const ok = await initChatAuth('vendor');
   if (!ok) return;
 
-  const hash = location.hash.replace('#', '');
-  const convId = hash.startsWith('conv=') ? hash.split('=')[1] : null;
+  const m = location.hash.match(/^#(?:chats|conv)=(.+)$/);
+  const convId = m ? m[1] : null;
 
   openChatOverlay();
   if (convId) {
