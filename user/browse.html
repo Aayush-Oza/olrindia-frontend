@@ -4,19 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Browse - OLR India</title>
+  <title>Home - OLR India</title>
   <link rel="icon" href="../assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="../css/variables.css?v=20">
-  <link rel="stylesheet" href="../css/base.css?v=20">
-  <link rel="stylesheet" href="../css/components.css?v=20">
-  <link rel="stylesheet" href="../css/index.css?v=20">
-  <link rel="stylesheet" href="../css/user/user-dashboard.css?v=20">
-  <link rel="stylesheet" href="../css/footer.css?v=20">
+  <link rel="stylesheet" href="../css/variables.css?v=21">
+  <link rel="stylesheet" href="../css/base.css?v=21">
+  <link rel="stylesheet" href="../css/components.css?v=21">
+  <link rel="stylesheet" href="../css/index.css?v=21">
+  <link rel="stylesheet" href="../css/user/user-dashboard.css?v=21">
+  <link rel="stylesheet" href="../css/footer.css?v=21">
 </head>
 
 <body>
@@ -25,20 +25,20 @@
     <!-- ── NAVBAR ── -->
     <nav class="dash-nav">
       <div class="dash-nav-inner">
-        <a class="dash-nav-logo" href="/user/browse">
-          <img src="../assets/logo.png?v=20" alt="OLR India">
+        <a class="dash-nav-logo" href="/user/Home">
+          <img src="../assets/logo.png?v=21" alt="OLR India">
         </a>
 
         <!-- Desktop nav links -->
         <div class="dash-nav-links">
-          <a class="nav-link active" href="/user/browse">
+          <a class="nav-link active" href="/user/Home">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
               <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
               <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
               <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
               <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
             </svg>
-            Browse
+            Home
           </a>
           <a class="nav-link" href="/user/wishlist">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
@@ -85,7 +85,7 @@
           <button class="nav-btn nav-btn-ghost" id="logoutBtn">Log out</button>
         </div>
 
-        <!-- Mobile only: Language → Browse → Hamburger -->
+        <!-- Mobile only: Language → Home → Hamburger -->
         <div class="nav-lang-wrap" id="navLangWrapMobile">
           <button class="nav-wish-btn" id="navLangBtnMobile" title="Language">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -96,7 +96,7 @@
           </button>
           <div class="nav-lang-menu" id="navLangMenuMobile"></div>
         </div>
-        <a class="nav-browse-mobile active" href="/user/browse" title="Browse" style="text-decoration:none;">
+        <a class="nav-Home-mobile active" href="/user/Home" title="Home" style="text-decoration:none;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
             <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
@@ -116,7 +116,7 @@
           <div class="nav-avatar" id="navUserAvatarMobile"></div>
           <span id="navUserNameMobile"></span>
         </div>
-        <a class="mobile-nav-link active" href="/user/browse">Browse</a>
+        <a class="mobile-nav-link active" href="/user/Home">Home</a>
         <a class="mobile-nav-link" href="/user/wishlist">Wishlist <span class="nav-badge" id="wishlistCountMobile"
             style="display:none;"></span></a>
         <a class="mobile-nav-link" href="/user/chat">Chat <span class="nav-badge" id="chatUnreadCountMobile"
@@ -138,7 +138,7 @@
 
     <!-- ── PAGE ── -->
     <div class="dash-page">
-      <div class="dash-panel active" id="panel-browse">
+      <div class="dash-panel active" id="panel-Home">
 
         <div class="filter-row">
           <div class="filter-row-inner">
@@ -303,7 +303,7 @@
     <hr class="footer-divider">
     <div class="footer-bottom">
       <div class="footer-bottom-top">
-        <a class="footer-logo" href="/user/browse"><img src="../assets/logo.png?v=20" alt="OLR India"></a>
+        <a class="footer-logo" href="/user/Home"><img src="../assets/logo.png?v=21" alt="OLR India"></a>
         <div class="footer-app-section">
           <a class="footer-app-btn"
             href="https://play.google.com/store/apps/details?id=com.olrindia.app&pcampaignid=web_share" target="_blank"
@@ -357,16 +357,16 @@
       </div>
     </div>
   </div>
-  <script src="../js/shared/utils.js?v=20"></script>
-  <script src="../js/footer.js?v=20"></script>
-  <script type="module" src="../js/firebase-config.js?v=20"></script>
-  <script src="../js/api.js?v=20"></script>
-  <script src="../js/user/user-nav.js?v=20"></script>
-  <script src="../js/ui.js?v=20"></script>
-  <script src="../js/helpers.js?v=20"></script>
-  <script src="../js/user/user-auth.js?v=20"></script>
-  <script src="../js/shared/browse.js?v=20"></script>
-  <script src="../js/user/browse.js?v=20"></script>
+  <script src="../js/shared/utils.js?v=21"></script>
+  <script src="../js/footer.js?v=21"></script>
+  <script type="module" src="../js/firebase-config.js?v=21"></script>
+  <script src="../js/api.js?v=21"></script>
+  <script src="../js/user/user-nav.js?v=21"></script>
+  <script src="../js/ui.js?v=21"></script>
+  <script src="../js/helpers.js?v=21"></script>
+  <script src="../js/user/user-auth.js?v=21"></script>
+  <script src="../js/shared/Home.js?v=21"></script>
+  <script src="../js/user/Home.js?v=21"></script>
 </body>
 
 </html>
