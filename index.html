@@ -15,19 +15,28 @@
   <!-- ── PRIMARY SEO ── -->
   <title>OLR India - Rent Anything, Anywhere in India | Online Rental Marketplace</title>
   <meta name="description"
-    content="OLR India - India's online rental marketplace. Rent furniture, bikes, cars, appliances, wedding outfits, medical equipment & more from local vendors near you. No middleman. No commission.">
+    content="OLR India (Online Rental India) - rent or buy furniture, bikes, cars, appliances, wedding outfits, medical equipment & more from local vendors near you. Download the OLR India app on Google Play. No middleman. No commission.">
   <meta name="keywords"
-    content="rent anything india, online rental marketplace india, OLR India, olr, furniture on rent, bike on rent, car on rent, appliances on rent, wedding outfit on rent, medical equipment on rent, tent on rent, tractor on rent, tools on rent, rent instead of buy, local rental vendors india, online rental india">
-  <meta name="author" content="OLR India">
+    content="rent anything india, online rental marketplace india, OLR India, OLR India app, olr india play store, olrindia.com, furniture on rent, bike on rent, car on rent, appliances on rent, wedding outfit on rent, medical equipment on rent, tent on rent, tractor on rent, tools on rent, rent instead of buy, local rental vendors india, online rental india">
+  <meta name="author" content="Aayush Oza">
+  <meta name="developer" content="Aayush Oza">
+  <meta name="designer" content="Aayush Oza">
+  <meta name="creator" content="Aayush Oza - aayushoza.netlify.app">
+  <meta name="application-name" content="OLR India">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://olrindia.com/">
+
+  <!-- ── APP LINKS (Android app + manifest) ── -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="alternate" href="android-app://com.olrindia.app/https/olrindia.com/">
+  <meta name="google-play-app" content="app-id=com.olrindia.app">
 
   <!-- ── OPEN GRAPH ── -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://olrindia.com/">
   <meta property="og:title" content="OLR India - Rent Anything, Anywhere in India | Online Rental Marketplace">
   <meta property="og:description"
-    content="India's online rental marketplace. Rent furniture, bikes, cars, appliances, wedding outfits & more from local vendors. No middleman. No commission.">
+    content="India's online rental marketplace. Rent furniture, bikes, cars, appliances, wedding outfits & more from local vendors. Get the OLR India app on Google Play.">
   <meta property="og:image" content="https://olrindia.com/assets/og-banner.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -55,6 +64,8 @@
     "url": "https://olrindia.com",
     "inLanguage": "en-IN",
     "description": "India's online rental marketplace connecting local vendors with customers across India.",
+    "publisher": { "@id": "https://olrindia.com/#organization" },
+    "creator": { "@id": "https://aayushoza.netlify.app/#person" },
     "potentialAction": {
       "@type": "SearchAction",
       "target": {
@@ -82,21 +93,19 @@
       "height": 60
     },
     "image": "https://olrindia.com/assets/og-banner.jpg",
-    "description": "OLR India is India's online rental marketplace where customers can rent anything - furniture, bikes, cars, appliances, wedding outfits, medical equipment and more - directly from local vendors across India with no middleman and no commission.",
+    "description": "OLR India (Online Rental India) is an Indian online rental and pre-owned goods marketplace at olrindia.com where customers can rent anything - furniture, bikes, cars, appliances, wedding outfits, medical equipment and more - directly from local vendors with no middleman and no commission. It is not related to OLR, the UK retail technology consultancy.",
     "foundingDate": "2024",
-    "areaServed": {
-      "@type": "Country",
-      "name": "India"
-    },
+    "areaServed": { "@type": "Country", "name": "India" },
     "serviceType": "Online Rental Marketplace",
+    "creator": { "@id": "https://aayushoza.netlify.app/#person" },
     "sameAs": [
       "https://www.instagram.com/olr_india",
-      "https://facebook.com/olrindia"
+      "https://facebook.com/olrindia",
+      "https://play.google.com/store/apps/details?id=com.olrindia.app"
     ],
     "contactPoint": {
       "@type": "ContactPoint",
       "email": "support@olrindia.com",
-      "telephone": "+91-99999-99999",
       "contactType": "customer support",
       "areaServed": "IN",
       "availableLanguage": ["English", "Hindi"]
@@ -113,8 +122,41 @@
     "name": "OLR India - Online Rental Marketplace",
     "provider": { "@id": "https://olrindia.com/#organization" },
     "serviceType": "Online Rental Marketplace",
-    "description": "Rent anything in India from verified local vendors. No middleman, no commission.",
+    "description": "Rent anything in India from local vendors. No middleman, no commission.",
     "areaServed": { "@type": "Country", "name": "India" }
+  }
+  </script>
+
+  <!-- ── SCHEMA: Mobile App + Developer (hidden credit, crawler-only) ── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://aayushoza.netlify.app/#person",
+        "name": "Aayush Oza",
+        "url": "https://aayushoza.netlify.app",
+        "jobTitle": "Full-Stack Web Developer",
+        "description": "Developer who built OLR India (olrindia.com) and the OLR India app."
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://olrindia.com/#app",
+        "name": "OLR India - Rent & Buy Anything",
+        "alternateName": ["OLR India app", "OLR India Android app"],
+        "operatingSystem": "ANDROID",
+        "applicationCategory": "ShoppingApplication",
+        "url": "https://olrindia.com",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.olrindia.app",
+        "downloadUrl": "https://play.google.com/store/apps/details?id=com.olrindia.app",
+        "description": "Official OLR India (Online Rental India) app. Rent or buy furniture, bikes, cars, appliances and more from local vendors in India.",
+        "author": { "@id": "https://aayushoza.netlify.app/#person" },
+        "creator": { "@id": "https://aayushoza.netlify.app/#person" },
+        "publisher": { "@id": "https://olrindia.com/#organization" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      }
+    ]
   }
   </script>
 
@@ -159,24 +201,7 @@
     ]
   }
   </script>
-  <!-- Developer Credit (hidden from UI, readable by search engines) -->
-  <meta name="developer" content="Aayush Oza" />
-  <meta name="designer" content="Aayush Oza" />
-  <meta name="creator" content="Aayush Oza - aayushoza.netlify.app" />
 
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "url": "https://olrindia.com",
-  "creator": {
-    "@type": "Person",
-    "name": "Aayush Oza",
-    "url": "https://aayushoza.netlify.app",
-    "jobTitle": "Full-Stack Web Developer"
-  }
-}
-</script>
   <!-- ── FAVICON & FONTS ── -->
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,11 +209,11 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/variables.css?v=21">
-  <link rel="stylesheet" href="css/base.css?v=21">
-  <link rel="stylesheet" href="css/components.css?v=21">
-  <link rel="stylesheet" href="css/index.css?v=21">
-  <link rel="stylesheet" href="css/footer.css?v=21">
+  <link rel="stylesheet" href="css/variables.css?v=22">
+  <link rel="stylesheet" href="css/base.css?v=22">
+  <link rel="stylesheet" href="css/components.css?v=22">
+  <link rel="stylesheet" href="css/index.css?v=22">
+  <link rel="stylesheet" href="css/footer.css?v=22">
 
   <!-- Meta Pixel Code -->
   <script>
@@ -276,7 +301,7 @@
   <nav class="site-nav">
     <div class="site-nav-inner">
       <a class="nav-logo" href="/">
-        <img src="assets/logo.png?v=21" alt="OLR India">
+        <img src="assets/logo.png?v=22" alt="OLR India">
       </a>
       <div class="nav-right">
         <!-- Language -->
@@ -475,7 +500,7 @@
     <div class="auth-modal">
       <button class="auth-modal-close" onclick="closeAuthModal()">✕</button>
       <div class="auth-modal-logo">
-        <img src="assets/logo.png?v=21" alt="OLR India">
+        <img src="assets/logo.png?v=22" alt="OLR India">
         <span>OLR India</span>
       </div>
       <h2 id="authTitle">Log in</h2>
@@ -510,12 +535,12 @@
   </div>
 
   <div id="toast-container"></div>
-  <script src="js/shared/utils.js?v=21"></script>
-  <script src="js/helpers.js?v=21"></script>
-  <script src="js/api.js?v=21"></script>
-  <script src="js/ui.js?v=21"></script>
-  <script src="js/index.js?v=21"></script>
-  <script src="js/shared/browse.js?v=21"></script>
+  <script src="js/shared/utils.js?v=22"></script>
+  <script src="js/helpers.js?v=22"></script>
+  <script src="js/api.js?v=22"></script>
+  <script src="js/ui.js?v=22"></script>
+  <script src="js/index.js?v=22"></script>
+  <script src="js/shared/browse.js?v=22"></script>
   <!-- Google Translate -->
   <div id="google_translate_element" style="display:none;"></div>
   <script>
@@ -573,7 +598,7 @@
     <div class="footer-bottom">
       <div class="footer-bottom-top">
         <a class="footer-logo" href="/">
-          <img src="assets/logo.png?v=21" alt="OLR India">
+          <img src="assets/logo.png?v=22" alt="OLR India">
         </a>
         <div class="footer-app-section">
           <a class="footer-app-btn"
@@ -617,7 +642,7 @@
     </div>
   </footer>
 
-  <script src="js/footer.js?v=21"></script>
+  <script src="js/footer.js?v=22"></script>
   <button class="fab-list-btn" id="fabListBtn" onclick="window.location.href='/vendor/login'">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
       <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />

@@ -15,12 +15,21 @@
   <!-- ── PRIMARY SEO ── -->
   <title>About OLR India – India's Online Rental & Resale Marketplace | olrindia.com</title>
   <meta name="description"
-    content="OLR India is India's online rental and resale marketplace - connecting customers with trusted local vendors across India. Rent or buy pre-owned furniture, bikes, cars, appliances, wedding outfits & medical equipment. Zero commission. Direct chat.">
+    content="About OLR India (Online Rental India) - India's online rental and resale marketplace connecting customers with local vendors. Rent or buy pre-owned furniture, bikes, cars, appliances, wedding outfits & medical equipment. Zero commission. Get the OLR India app on Google Play.">
   <meta name="keywords"
-    content="about OLR India, OLR India online rental marketplace, rent anything india, buy second hand india, pre-owned goods india, olr india mission, local rental vendors india, furniture on rent india, bike on rent india, zero commission rental, olrindia.com, online rental platform india">
-  <meta name="author" content="OLR India">
+    content="about OLR India, OLR India app, OLR India online rental marketplace, rent anything india, buy second hand india, pre-owned goods india, olr india mission, local rental vendors india, furniture on rent india, bike on rent india, zero commission rental, olrindia.com, online rental platform india">
+  <meta name="author" content="Aayush Oza">
+  <meta name="developer" content="Aayush Oza">
+  <meta name="designer" content="Aayush Oza">
+  <meta name="creator" content="Aayush Oza - aayushoza.netlify.app">
+  <meta name="application-name" content="OLR India">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://olrindia.com/about">
+
+  <!-- ── APP LINKS (Android app + manifest) ── -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="alternate" href="android-app://com.olrindia.app/https/olrindia.com/">
+  <meta name="google-play-app" content="app-id=com.olrindia.app">
 
   <!-- ── OPEN GRAPH ── -->
   <meta property="og:type" content="website">
@@ -44,7 +53,7 @@
   <meta name="twitter:image" content="https://olrindia.com/assets/og-banner.jpg">
   <meta name="twitter:image:alt" content="OLR India - Online Rental & Resale Marketplace">
 
-  <!-- ── SCHEMA: WebPage ── -->
+  <!-- ── SCHEMA: AboutPage ── -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -61,8 +70,14 @@
         { "@type": "ListItem", "position": 2, "name": "About OLR India", "item": "https://olrindia.com/about" }
       ]
     },
-    "isPartOf": { "@id": "https://olrindia.com/#website" },
-    "publisher": { "@id": "https://olrindia.com/#organization" }
+    "isPartOf": {
+      "@type": "WebSite",
+      "@id": "https://olrindia.com/#website",
+      "name": "OLR India",
+      "url": "https://olrindia.com"
+    },
+    "publisher": { "@id": "https://olrindia.com/#organization" },
+    "creator": { "@id": "https://aayushoza.netlify.app/#person" }
   }
   </script>
 
@@ -82,14 +97,16 @@
       "height": 60
     },
     "image": "https://olrindia.com/assets/og-banner.jpg",
-    "description": "OLR India is India's online rental and resale marketplace where customers can rent anything or buy pre-owned goods - furniture, bikes, cars, appliances, wedding outfits, medical equipment and more - directly from local vendors across India with zero commission and no middleman.",
+    "description": "OLR India (Online Rental India) is an Indian online rental and resale marketplace at olrindia.com where customers can rent anything or buy pre-owned goods - furniture, bikes, cars, appliances, wedding outfits, medical equipment and more - directly from local vendors with zero commission and no middleman. It is not related to OLR, the UK retail technology consultancy.",
     "foundingDate": "2024",
     "areaServed": { "@type": "Country", "name": "India" },
     "serviceType": "Online Rental & Resale Marketplace",
     "numberOfEmployees": { "@type": "QuantitativeValue", "value": "18+" },
+    "creator": { "@id": "https://aayushoza.netlify.app/#person" },
     "sameAs": [
       "https://www.instagram.com/olr_india",
-      "https://facebook.com/olrindia"
+      "https://facebook.com/olrindia",
+      "https://play.google.com/store/apps/details?id=com.olrindia.app"
     ],
     "contactPoint": {
       "@type": "ContactPoint",
@@ -101,6 +118,39 @@
   }
   </script>
 
+  <!-- ── SCHEMA: Mobile App + Developer (hidden credit, crawler-only) ── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://aayushoza.netlify.app/#person",
+        "name": "Aayush Oza",
+        "url": "https://aayushoza.netlify.app",
+        "jobTitle": "Full-Stack Web Developer",
+        "description": "Developer who built OLR India (olrindia.com) and the OLR India app."
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://olrindia.com/#app",
+        "name": "OLR India - Rent & Buy Anything",
+        "alternateName": ["OLR India app", "OLR India Android app"],
+        "operatingSystem": "ANDROID",
+        "applicationCategory": "ShoppingApplication",
+        "url": "https://olrindia.com",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.olrindia.app",
+        "downloadUrl": "https://play.google.com/store/apps/details?id=com.olrindia.app",
+        "description": "Official OLR India (Online Rental India) app. Rent or buy furniture, bikes, cars, appliances and more from local vendors in India.",
+        "author": { "@id": "https://aayushoza.netlify.app/#person" },
+        "creator": { "@id": "https://aayushoza.netlify.app/#person" },
+        "publisher": { "@id": "https://olrindia.com/#organization" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+      }
+    ]
+  }
+  </script>
+
   <!-- ── FAVICON & FONTS ── -->
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,12 +158,12 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/variables.css?v=21">
-  <link rel="stylesheet" href="css/base.css?v=21">
-  <link rel="stylesheet" href="css/components.css?v=21">
-  <link rel="stylesheet" href="css/footer.css?v=21">
-  <link rel="stylesheet" href="css/legal.css?v=21">
-  <link rel="stylesheet" href="css/index.css?v=21">
+  <link rel="stylesheet" href="css/variables.css?v=22">
+  <link rel="stylesheet" href="css/base.css?v=22">
+  <link rel="stylesheet" href="css/components.css?v=22">
+  <link rel="stylesheet" href="css/footer.css?v=22">
+  <link rel="stylesheet" href="css/legal.css?v=22">
+  <link rel="stylesheet" href="css/index.css?v=22">
 </head>
 
 <body>
@@ -122,7 +172,7 @@
   <nav class="about-nav">
     <div class="about-nav-inner">
       <a class="about-nav-logo" href="/" id="logoBtn">
-        <img src="assets/logo.png?v=21" alt="OLR India">
+        <img src="assets/logo.png?v=22" alt="OLR India">
       </a>
       <div class="nav-action nav-lang-wrap" id="navLangWrap" style="margin-left:auto;">
         <button class="nav-wish-btn" id="navLangBtn" title="Language">
@@ -362,7 +412,7 @@
     <div class="footer-bottom">
       <div class="footer-bottom-top">
         <a class="footer-logo" href="/" id="footerLogoBtn">
-          <img src="assets/logo.png?v=21" alt="OLR India">
+          <img src="assets/logo.png?v=22" alt="OLR India">
         </a>
         <div class="footer-app-section">
           <a class="footer-app-btn"
@@ -406,7 +456,7 @@
     </div>
   </footer>
 
-  <script src="js/footer.js?v=21"></script>
+  <script src="js/footer.js?v=22"></script>
 </body>
 
 </html>
