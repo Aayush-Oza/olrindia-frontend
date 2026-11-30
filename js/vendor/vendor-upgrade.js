@@ -27,6 +27,7 @@ function openUpgradeModal(message) {
   if (sub) sub.textContent = message || 'Upgrade your plan to list more products and get better visibility.';
   renderPlanCards();
   document.getElementById('upgradeModalOverlay').classList.add('open');
+  document.querySelector('.plans-modal-scroll')?.scrollTo({ top: 0 });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -175,6 +176,7 @@ function switchPlanTab(tab) {
   yearlyBtn.style.background   = isMonthly ? '#fff'    : '#2563eb';
   yearlyBtn.style.color        = isMonthly ? '#6b7280' : '#fff';
   yearlyBtn.style.borderColor  = isMonthly ? '#e5e7eb' : '#2563eb';
+  document.querySelector('.plans-modal-scroll')?.scrollTo({ top: 0 });  
 }
 
 async function handlePlanSelect(planKey) {
