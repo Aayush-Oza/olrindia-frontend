@@ -4,7 +4,7 @@ function isLoggedIn() {
 }
 function getSlug() {
   const parts = window.location.pathname.split('/').filter(Boolean);
-  if (parts[0] === 'product' && parts.length === 4) return parts[3];
+  if (parts[0] === 'product') return parts[1];
   return new URLSearchParams(window.location.search).get('slug') || '';
 }
 
@@ -188,11 +188,10 @@ document.getElementById('loginOverlay').addEventListener('click', function (e) {
 
 /* ── Share ───────────────────────────────────────────────── */
 function shareProduct() {
-  const slug = getSlug();
-  const url = `${window.location.origin}/product/${slugify(currentProduct?.category || '')}/${slugify(currentProduct?.city || 'india')}/${slug}`;
+  const url = `${window.location.origin}/product/${getSlug()}`;
   const title = document.getElementById('infoName').textContent || 'Check this on OLR India';
   if (navigator.share) {
-    navigator.share({ title, text: title, url }).catch(() => { });
+    navigator.share({ title, text: title, url }).catch(() => {});
     return;
   }
   navigator.clipboard.writeText(url).then(() => toastSuccess('Link copied!')).catch(() => {
@@ -355,7 +354,7 @@ function buildRelatedCard(p, listingType) {
       </div>`
     : '';
 
-  const url = `/product/${slugify(p.category)}/${slugify(p.city || 'india')}/${p.share_slug}`;
+  const url = `/product/${p.share_slug}`;
 
   return `
     <a class="product-card" href="${url}">
@@ -394,7 +393,7 @@ async function loadProduct() {
     const listingType = p.listing_type || 'rent';
 
     // ── Dynamic SEO ──
-    const productUrl = `https://olrindia.com/product/${slugify(p.category)}/${slugify(p.city || 'india')}/${p.share_slug}`;
+    const productUrl = `https://olrindia.com/product/${p.share_slug}`;
     const cityText = p.city || 'India';
     const categoryText = p.category || 'Product';
     const typeWord = listingType === 'sell' ? 'Sale' : 'Rent';
