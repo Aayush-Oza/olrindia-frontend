@@ -257,7 +257,7 @@ function bsBuildPriceLabel(p) {
 // ── Open product page ─────────────────────────────────────────
 function bsOpenProduct(slug, category, city) {
   if (!slug) return;
-  window.location.href = `/product/${slugify(category || '')}/${slugify(city || 'india')}/${slug}`;
+  window.location.href = `/product/${slug}`;
 }
 
 // ── Condition label ───────────────────────────────────────────
