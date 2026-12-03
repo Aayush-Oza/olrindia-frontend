@@ -192,8 +192,6 @@ function setListingType(type) {
 }
 
 // ── Rent field visibility (rules come from the backend) ───────
-// Backend sends e.g. pricing_fields: ["per_day", "per_km"]
-// -> we show only the matching inputs: day + km.
 function updateRentFields() {
   const cat     = document.getElementById('modalCategory').value;
   const allowed = (CATEGORIES[cat]?.pricing_fields || ['per_day'])
@@ -698,9 +696,17 @@ function swapSlots(a, b) {
   renderPhotoThumbs();
 }
 
+// ── FIX 1: Block removal of last image (mirrors backend rule) ─
 function removePhotoSlot(idx) {
   const slot = photoSlots[idx];
   if (!slot) return;
+
+  // Backend blocks deletion of the last image — enforce same rule on frontend
+  if (usedSlotCount() <= 1) {
+    toastError('At least one image is required. Upload a new image before removing this one.');
+    return;
+  }
+
   if (editingId && slot.url && !slot.file) {
     apiRequest(`/auth/vendor/products/${editingId}/image/${idx + 1}`, 'DELETE').catch(() => {});
   }
@@ -790,7 +796,7 @@ function clearAllFieldErrors() {
   document.querySelectorAll('.field-error.visible, .field-error-block.visible').forEach(e => e.classList.remove('visible'));
 }
 
-// ── Validate form ─────────────────────────────────────────────
+// ── FIX 2: Validate form — location required for both add & edit ──
 function validateProductForm(form, isAdd) {
   clearAllFieldErrors();
   let valid   = true;
@@ -798,7 +804,7 @@ function validateProductForm(form, isAdd) {
   const name  = form.querySelector('[name="name"]').value.trim();
   const cat   = document.getElementById('modalCategory').value;
   const pincode = form.querySelector('[name="pincode"]').value.trim();
-  const lat   = document.getElementById('modalLat').value;
+  const lat   = document.getElementById('modalLat').value.trim();
 
   if (!name) { setFieldError('modalName',     'err-name');     valid = false; }
   if (!cat)  { setFieldError('modalCategory', 'err-category'); valid = false; }
@@ -808,11 +814,13 @@ function validateProductForm(form, isAdd) {
     valid = false;
   }
 
+  // Location: at least pincode OR coordinates must be present (both add and edit)
   if (!pincode && !lat) {
     document.getElementById('err-location')?.classList.add('visible');
     valid = false;
   }
 
+  // FIX 3: Rent rate validation — at least one must remain (both add and edit)
   if (lt === 'rent') {
     const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
     const rk = form.querySelector('[name="rent_per_km"]').value.trim();
@@ -966,8 +974,8 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
   const name    = form.querySelector('[name="name"]').value.trim();
   const cat     = document.getElementById('modalCategory').value;
   const pincode = form.querySelector('[name="pincode"]').value.trim();
-  const lat     = document.getElementById('modalLat').value;
-  const lng     = document.getElementById('modalLng').value;
+  const lat     = document.getElementById('modalLat').value.trim();
+  const lng     = document.getElementById('modalLng').value.trim();
 
   if (editingId === null) {
     // ══ ADD ══
@@ -1037,18 +1045,21 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
     const city  = form.querySelector('[name="city"]').value.trim();
     const state = form.querySelector('[name="state"]').value.trim();
 
+    // FIX 2: Only send location fields if they have a value — never send null
+    // for pincode/lat/lng as backend requires at least one to always exist.
+    // Omitting them means the backend keeps the existing stored values.
     const data = {
       listing_type: lt,
       name:        name     || undefined,
       category:    cat      || undefined,
       description: desc     === '' ? null : desc,
       subcategory: sub      === '' ? null : sub,
-      pincode:     pincode  === '' ? null : pincode,
+      pincode:     pincode  || undefined,
       area:        area     === '' ? null : area,
-      city:        city     === '' ? null : city,
-      state:       state    === '' ? null : state,
-      latitude:    lat      || null,
-      longitude:   lng      || null,
+      city:        city     || undefined,
+      state:       state    || undefined,
+      latitude:    lat      ? parseFloat(lat) : undefined,
+      longitude:   lng      ? parseFloat(lng) : undefined,
     };
 
     if (lt === 'rent') {
@@ -1057,18 +1068,21 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
       const rd = form.querySelector('[name="rent_per_day"]').value.trim();
       const rm = form.querySelector('[name="rent_per_month"]').value.trim();
       const sd = form.querySelector('[name="security_deposit"]').value.trim();
-      data.rent_per_hour    = rh === '' ? null : rh;
-      data.rent_per_km      = rk === '' ? null : rk;
-      data.rent_per_day     = rd === '' ? null : rd;
-      data.rent_per_month   = rm === '' ? null : rm;
-      data.security_deposit = sd === '' ? null : sd;
+      // FIX 3: Send null to clear individual rent rates, but validation above
+      // already ensures at least one will remain non-empty.
+      data.rent_per_hour    = rh === '' ? null : parseFloat(rh);
+      data.rent_per_km      = rk === '' ? null : parseFloat(rk);
+      data.rent_per_day     = rd === '' ? null : parseFloat(rd);
+      data.rent_per_month   = rm === '' ? null : parseFloat(rm);
+      data.security_deposit = sd === '' ? null : parseFloat(sd);
     } else {
       const sp   = document.getElementById('modalSellingPrice').value.trim();
       const cond = document.getElementById('modalCondition').value;
-      data.selling_price = sp   === '' ? null : sp;
+      data.selling_price = sp   === '' ? null : parseFloat(sp);
       data.condition     = cond === '' ? null : cond;
     }
 
+    // Strip undefined keys — don't send fields we're not changing
     Object.keys(data).forEach(k => data[k] === undefined && delete data[k]);
 
     const hasNewPhotos   = photoSlots.some(s => s?.file);
