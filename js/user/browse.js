@@ -20,7 +20,7 @@ function productCardHTML(p) {
       ? `<span class="vendor-badge badge-growth">✓ Verified</span>`
       : '';
   return `
-  <a class="product-card" href="/product/${slugify(p.category || '')}/${slugify(p.city || 'india')}/${p.share_slug}">
+  <a class="product-card" href="/product/${p.share_slug}">
     ${img}${badge}
     <button class="product-wish-btn ${wished ? 'active' : ''}" onclick="event.preventDefault();event.stopPropagation();toggleWish(this,${p.id})" title="Save to wishlist">${wished ? '♥' : '♡'}</button>
     <div class="product-body">

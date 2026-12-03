@@ -16,7 +16,7 @@ function vsProductCardHTML(p) {
       : '';
 
   return `
-  <a class="product-card" href="/product/${slugify(p.category || '')}/${slugify(p.city || 'india')}/${p.share_slug}">
+  <a class="product-card" href="/product/${p.share_slug}">
     ${img}${badge}
     <div class="product-body">
       <div class="product-cat">${p.category || ''}</div>

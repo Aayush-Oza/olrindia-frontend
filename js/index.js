@@ -21,7 +21,7 @@ function productCardHTML(p) {
       : '';
 
   return `
-  <a class="product-card" href="/product/${slugify(p.category || '')}/${slugify(p.city || 'india')}/${p.share_slug}">
+  <a class="product-card" href="/product/${p.share_slug}">
     ${img}${badge}
     <button class="product-wish-btn" onclick="event.preventDefault();event.stopPropagation();handleWish(this,${p.id})" title="Save to wishlist">♡</button>
     <div class="product-body">

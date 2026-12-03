@@ -129,7 +129,7 @@ function buildCard(p) {
         ? `₹${rentVal} <span>${rentLabel}</span>`
         : `<span style="color:var(--c-ink-faint);font-size:12px;">Price not available</span>`);
 
-  const url = `/product/${slugify(p.category || '')}/${slugify(p.city || 'india')}/${p.share_slug}${isAdminView ? '?admin=1' : ''}`;
+  const url = `/product/${p.share_slug}${isAdminView ? '?admin=1' : ''}`;
 
   return `
       <a class="product-card" href="${url}">
