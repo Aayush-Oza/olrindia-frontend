@@ -179,6 +179,8 @@ document.getElementById('profileForm')?.addEventListener('submit', async e => {
   };
   const res = await apiRequest('/auth/vendor/profile', 'PUT', data);
   setButtonLoading(saveBtn, false);
+  if (res.success) toastSuccess('Profile updated!');
+  else toastError(res.message || 'Failed to save profile.');
 });
 
 // ── Pincode autofill ──────────────────────────────────────────
