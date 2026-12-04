@@ -819,380 +819,383 @@ function validateProductForm(form, isAdd) {
   const city = form.querySelector('[name="city"]').value.trim();
   const state = form.querySelector('[name="state"]').value.trim();
   if (!pincode || !area || !city || !state) {
+    document.getElementById('err-location')?.classList.add('visible');
+    valid = false;
+  }
 
-    // FIX 3: Rent rate validation — at least one must remain (both add and edit)
+  // FIX 3: Rent rate validation — at least one must remain (both add and edit)
+  if (lt === 'rent') {
+    const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
+    const rk = form.querySelector('[name="rent_per_km"]').value.trim();
+    const rd = form.querySelector('[name="rent_per_day"]').value.trim();
+    const rm = form.querySelector('[name="rent_per_month"]').value.trim();
+    if (!(rh || rk || rd || rm)) {
+      document.getElementById('err-rent-price')?.classList.add('visible');
+      valid = false;
+    }
+  } else {
+    const sp = document.getElementById('modalSellingPrice').value.trim();
+    const cond = document.getElementById('modalCondition').value;
+    if (!sp) { setFieldError('modalSellingPrice', 'err-sell-price'); valid = false; }
+    if (!cond) { document.getElementById('err-condition')?.classList.add('visible'); valid = false; }
+  }
+
+  if (!valid) {
+    const firstErr = document.querySelector(
+      '.field.has-error, .field-error-block.visible, .photo-upload-err.visible'
+    );
+    firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  return valid;
+}
+
+// ── Open ADD modal ────────────────────────────────────────────
+function openAddModal() {
+  if (vendorProfile && !vendorProfile.is_active) {
+    toastError('Your account is suspended. Contact support.'); return;
+  }
+  if (vendorProfile && vendorProfile.max_active_posts !== null
+    && vendorProfile.active_product_count >= vendorProfile.max_active_posts) {
+    openUpgradeModal(`You've reached your plan limit of ${vendorProfile.max_active_posts} active posts. Upgrade to list more.`);
+    return;
+  }
+
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add new product';
+  document.getElementById('modalSubtitle').textContent = 'Fill in the details below to list your item.';
+  document.getElementById('productForm').reset();
+  document.getElementById('listingTypeToggle').style.display = '';
+  document.getElementById('listingTypeLocked').style.display = 'none';
+  clearAllFieldErrors();
+  clearAllPhotos();
+  setListingType('rent');
+  renderConditionChips('');
+  clearLocationHiddens();
+  setCategoryValue('', 'Select category');
+
+  const account = getSessionAccount('vendor');
+  if (account) {
+    const f = document.getElementById('productForm');
+    f.querySelector('[name="pincode"]').value = account.pincode || '';
+    f.querySelector('[name="area"]').value = account.area || '';
+    f.querySelector('[name="city"]').value = account.city || '';
+    f.querySelector('[name="state"]').value = account.state || '';
+  }
+
+  document.getElementById('productModalOverlay').classList.add('open');
+}
+
+// ── Open EDIT modal ───────────────────────────────────────────
+async function openEditModal(productId) {
+  editingId = productId;
+  const p = allProducts.find(x => x.id === productId);
+  if (!p) return;
+
+  document.getElementById('modalTitle').textContent = 'Edit product';
+  document.getElementById('modalSubtitle').textContent = 'Listing type (Rent / Sell) cannot be changed.';
+  const form = document.getElementById('productForm');
+  form.reset();
+  clearLocationHiddens();
+  clearAllFieldErrors();
+
+  const lt = p.listing_type || 'rent';
+
+  document.getElementById('listingTypeToggle').style.display = 'none';
+  document.getElementById('listingTypeLocked').style.display = '';
+  const pill = document.getElementById('listingTypeLockedPill');
+  if (pill) {
+    pill.textContent = lt === 'sell' ? 'For Sale' : 'For Rent';
+    pill.className = 'lt-locked-pill' + (lt === 'sell' ? ' sell' : '');
+  }
+
+  currentListingType = lt;
+  document.getElementById('rentFieldsSection').style.display = lt === 'rent' ? '' : 'none';
+  document.getElementById('sellFieldsSection').style.display = lt === 'sell' ? '' : 'none';
+
+  form.querySelector('[name="name"]').value = p.name || '';
+  form.querySelector('[name="description"]').value = p.description || '';
+  form.querySelector('[name="pincode"]').value = p.pincode || '';
+  form.querySelector('[name="area"]').value = p.area || '';
+  form.querySelector('[name="city"]').value = p.city || '';
+  form.querySelector('[name="state"]').value = p.state || '';
+  document.getElementById('modalLat').value = p.latitude || '';
+  document.getElementById('modalLng').value = p.longitude || '';
+
+  if (lt === 'rent') {
+    form.querySelector('[name="rent_per_hour"]').value = p.rent_per_hour || '';
+    form.querySelector('[name="rent_per_km"]').value = p.rent_per_km || '';
+    form.querySelector('[name="rent_per_day"]').value = p.rent_per_day || '';
+    form.querySelector('[name="rent_per_month"]').value = p.rent_per_month || '';
+    form.querySelector('[name="security_deposit"]').value = p.security_deposit || '';
+  } else {
+    document.getElementById('modalSellingPrice').value = p.selling_price || '';
+    renderConditionChips(p.condition || '');
+  }
+
+  originalProductSnapshot = {
+    name: p.name || '', description: p.description || '',
+    listing_type: lt,
+    rent_per_hour: String(p.rent_per_hour || ''),
+    rent_per_km: String(p.rent_per_km || ''),
+    rent_per_day: String(p.rent_per_day || ''),
+    rent_per_month: String(p.rent_per_month || ''),
+    security_deposit: String(p.security_deposit || ''),
+    selling_price: String(p.selling_price || ''),
+    condition: p.condition || '',
+    category: p.category || '',
+    subcategory: p.subcategory || '',
+    pincode: p.pincode || '', area: p.area || '',
+    city: p.city || '', state: p.state || '',
+    latitude: String(p.latitude || ''),
+    longitude: String(p.longitude || ''),
+  };
+
+  // Set category and subcategory via custom dropdowns
+  setCategoryValue(p.category || '', p.category || 'Select category');
+  setTimeout(() => setSubcategoryValue(p.subcategory || '', p.subcategory || 'Select subcategory'), 50);
+
+  loadExistingImages(p.images);
+  document.getElementById('productModalOverlay').classList.add('open');
+}
+
+function closeProductModal() {
+  document.getElementById('productModalOverlay').classList.remove('open');
+  editingId = null;
+  clearAllFieldErrors();
+}
+
+// ── Save product ──────────────────────────────────────────────
+document.getElementById('productForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target;
+  const saveBtn = document.getElementById('modalSaveBtn');
+
+  if (!validateProductForm(form, editingId === null)) return;
+
+  const lt = currentListingType;
+  const name = form.querySelector('[name="name"]').value.trim();
+  const cat = document.getElementById('modalCategory').value;
+  const pincode = form.querySelector('[name="pincode"]').value.trim();
+  const lat = document.getElementById('modalLat').value.trim();
+  const lng = document.getElementById('modalLng').value.trim();
+
+  if (editingId === null) {
+    // ══ ADD ══
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('description', form.querySelector('[name="description"]').value.trim());
+    fd.append('category', cat);
+    fd.append('subcategory', document.getElementById('modalSubcategory').value);
+    fd.append('listing_type', lt);
+    fd.append('pincode', pincode);
+    fd.append('area', form.querySelector('[name="area"]').value.trim());
+    fd.append('city', form.querySelector('[name="city"]').value.trim());
+    fd.append('state', form.querySelector('[name="state"]').value.trim());
+    fd.append('latitude', lat || '');
+    fd.append('longitude', lng || '');
+
+    if (lt === 'rent') {
+      fd.append('rent_per_hour', form.querySelector('[name="rent_per_hour"]').value.trim());
+      fd.append('rent_per_km', form.querySelector('[name="rent_per_km"]').value.trim());
+      fd.append('rent_per_day', form.querySelector('[name="rent_per_day"]').value.trim());
+      fd.append('rent_per_month', form.querySelector('[name="rent_per_month"]').value.trim());
+      fd.append('security_deposit', form.querySelector('[name="security_deposit"]').value.trim());
+    } else {
+      fd.append('selling_price', document.getElementById('modalSellingPrice').value.trim());
+      fd.append('condition', document.getElementById('modalCondition').value);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const slot = photoSlots[i];
+      if (slot?.file) {
+        const compressed = await compressImage(slot.file);
+        fd.append(`image${i + 1}`, compressed);
+      }
+    }
+
+    setButtonLoading(saveBtn, true);
+    let res;
+    try {
+      const resp = await fetch(API_BASE + '/auth/vendor/products', {
+        method: 'POST', body: fd, credentials: 'include'
+      });
+      res = await resp.json();
+    } catch {
+      toastError('Upload failed. Please try again.');
+      setButtonLoading(saveBtn, false);
+      return;
+    }
+    setButtonLoading(saveBtn, false);
+
+    if (res.success) {
+      toastSuccess('Product listed!');
+      closeProductModal();
+      await loadProducts();
+    } else if (res.message?.toLowerCase().includes('limit')) {
+      closeProductModal();
+      openUpgradeModal(res.message);
+    } else {
+      toastError(res.message || 'Failed to add product.');
+    }
+
+  } else {
+    // ══ EDIT ══
+    const snap = originalProductSnapshot;
+    const desc = form.querySelector('[name="description"]').value.trim();
+    const sub = document.getElementById('modalSubcategory').value;
+    const area = form.querySelector('[name="area"]').value.trim();
+    const city = form.querySelector('[name="city"]').value.trim();
+    const state = form.querySelector('[name="state"]').value.trim();
+
+    // FIX 2: Only send location fields if they have a value — never send null
+    // for pincode/lat/lng as backend requires at least one to always exist.
+    // Omitting them means the backend keeps the existing stored values.
+    const data = {
+      listing_type: lt,
+      name: name || undefined,
+      category: cat || undefined,
+      description: desc === '' ? null : desc,
+      subcategory: sub === '' ? null : sub,
+      pincode: pincode || undefined,
+      area: area === '' ? null : area,
+      city: city || undefined,
+      state: state || undefined,
+      latitude: lat ? parseFloat(lat) : undefined,
+      longitude: lng ? parseFloat(lng) : undefined,
+    };
+
     if (lt === 'rent') {
       const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
       const rk = form.querySelector('[name="rent_per_km"]').value.trim();
       const rd = form.querySelector('[name="rent_per_day"]').value.trim();
       const rm = form.querySelector('[name="rent_per_month"]').value.trim();
-      if (!(rh || rk || rd || rm)) {
-        document.getElementById('err-rent-price')?.classList.add('visible');
-        valid = false;
-      }
+      const sd = form.querySelector('[name="security_deposit"]').value.trim();
+      // FIX 3: Send null to clear individual rent rates, but validation above
+      // already ensures at least one will remain non-empty.
+      data.rent_per_hour = rh === '' ? null : parseFloat(rh);
+      data.rent_per_km = rk === '' ? null : parseFloat(rk);
+      data.rent_per_day = rd === '' ? null : parseFloat(rd);
+      data.rent_per_month = rm === '' ? null : parseFloat(rm);
+      data.security_deposit = sd === '' ? null : parseFloat(sd);
     } else {
       const sp = document.getElementById('modalSellingPrice').value.trim();
       const cond = document.getElementById('modalCondition').value;
-      if (!sp) { setFieldError('modalSellingPrice', 'err-sell-price'); valid = false; }
-      if (!cond) { document.getElementById('err-condition')?.classList.add('visible'); valid = false; }
+      data.selling_price = sp === '' ? null : parseFloat(sp);
+      data.condition = cond === '' ? null : cond;
     }
 
-    if (!valid) {
-      const firstErr = document.querySelector(
-        '.field.has-error, .field-error-block.visible, .photo-upload-err.visible'
-      );
-      firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Strip undefined keys — don't send fields we're not changing
+    Object.keys(data).forEach(k => data[k] === undefined && delete data[k]);
+
+    const hasNewPhotos = photoSlots.some(s => s?.file);
+    let hasFieldChange =
+      name !== snap.name || desc !== snap.description ||
+      cat !== snap.category || sub !== snap.subcategory ||
+      pincode !== snap.pincode || area !== snap.area ||
+      city !== snap.city || state !== snap.state ||
+      lat !== snap.latitude || lng !== snap.longitude;
+
+    if (lt === 'rent') {
+      const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
+      const rk = form.querySelector('[name="rent_per_km"]').value.trim();
+      const rd = form.querySelector('[name="rent_per_day"]').value.trim();
+      const rm = form.querySelector('[name="rent_per_month"]').value.trim();
+      const sd = form.querySelector('[name="security_deposit"]').value.trim();
+      hasFieldChange = hasFieldChange ||
+        rh !== snap.rent_per_hour || rk !== snap.rent_per_km ||
+        rd !== snap.rent_per_day || rm !== snap.rent_per_month || sd !== snap.security_deposit;
+    } else {
+      const sp = document.getElementById('modalSellingPrice').value.trim();
+      const cond = document.getElementById('modalCondition').value;
+      hasFieldChange = hasFieldChange || sp !== snap.selling_price || cond !== snap.condition;
     }
 
-    return valid;
-  }
-
-  // ── Open ADD modal ────────────────────────────────────────────
-  function openAddModal() {
-    if (vendorProfile && !vendorProfile.is_active) {
-      toastError('Your account is suspended. Contact support.'); return;
-    }
-    if (vendorProfile && vendorProfile.max_active_posts !== null
-      && vendorProfile.active_product_count >= vendorProfile.max_active_posts) {
-      openUpgradeModal(`You've reached your plan limit of ${vendorProfile.max_active_posts} active posts. Upgrade to list more.`);
+    if (!hasFieldChange && !hasNewPhotos) {
+      toastError('No changes detected.');
       return;
     }
 
-    editingId = null;
-    document.getElementById('modalTitle').textContent = 'Add new product';
-    document.getElementById('modalSubtitle').textContent = 'Fill in the details below to list your item.';
-    document.getElementById('productForm').reset();
-    document.getElementById('listingTypeToggle').style.display = '';
-    document.getElementById('listingTypeLocked').style.display = 'none';
-    clearAllFieldErrors();
-    clearAllPhotos();
-    setListingType('rent');
-    renderConditionChips('');
-    clearLocationHiddens();
-    setCategoryValue('', 'Select category');
+    setButtonLoading(saveBtn, true);
 
-    const account = getSessionAccount('vendor');
-    if (account) {
-      const f = document.getElementById('productForm');
-      f.querySelector('[name="pincode"]').value = account.pincode || '';
-      f.querySelector('[name="area"]').value = account.area || '';
-      f.querySelector('[name="city"]').value = account.city || '';
-      f.querySelector('[name="state"]').value = account.state || '';
-    }
+    const res = await apiRequest(`/auth/vendor/products/${editingId}`, 'PUT', data);
 
-    document.getElementById('productModalOverlay').classList.add('open');
-  }
-
-  // ── Open EDIT modal ───────────────────────────────────────────
-  async function openEditModal(productId) {
-    editingId = productId;
-    const p = allProducts.find(x => x.id === productId);
-    if (!p) return;
-
-    document.getElementById('modalTitle').textContent = 'Edit product';
-    document.getElementById('modalSubtitle').textContent = 'Listing type (Rent / Sell) cannot be changed.';
-    const form = document.getElementById('productForm');
-    form.reset();
-    clearLocationHiddens();
-    clearAllFieldErrors();
-
-    const lt = p.listing_type || 'rent';
-
-    document.getElementById('listingTypeToggle').style.display = 'none';
-    document.getElementById('listingTypeLocked').style.display = '';
-    const pill = document.getElementById('listingTypeLockedPill');
-    if (pill) {
-      pill.textContent = lt === 'sell' ? 'For Sale' : 'For Rent';
-      pill.className = 'lt-locked-pill' + (lt === 'sell' ? ' sell' : '');
-    }
-
-    currentListingType = lt;
-    document.getElementById('rentFieldsSection').style.display = lt === 'rent' ? '' : 'none';
-    document.getElementById('sellFieldsSection').style.display = lt === 'sell' ? '' : 'none';
-
-    form.querySelector('[name="name"]').value = p.name || '';
-    form.querySelector('[name="description"]').value = p.description || '';
-    form.querySelector('[name="pincode"]').value = p.pincode || '';
-    form.querySelector('[name="area"]').value = p.area || '';
-    form.querySelector('[name="city"]').value = p.city || '';
-    form.querySelector('[name="state"]').value = p.state || '';
-    document.getElementById('modalLat').value = p.latitude || '';
-    document.getElementById('modalLng').value = p.longitude || '';
-
-    if (lt === 'rent') {
-      form.querySelector('[name="rent_per_hour"]').value = p.rent_per_hour || '';
-      form.querySelector('[name="rent_per_km"]').value = p.rent_per_km || '';
-      form.querySelector('[name="rent_per_day"]').value = p.rent_per_day || '';
-      form.querySelector('[name="rent_per_month"]').value = p.rent_per_month || '';
-      form.querySelector('[name="security_deposit"]').value = p.security_deposit || '';
-    } else {
-      document.getElementById('modalSellingPrice').value = p.selling_price || '';
-      renderConditionChips(p.condition || '');
-    }
-
-    originalProductSnapshot = {
-      name: p.name || '', description: p.description || '',
-      listing_type: lt,
-      rent_per_hour: String(p.rent_per_hour || ''),
-      rent_per_km: String(p.rent_per_km || ''),
-      rent_per_day: String(p.rent_per_day || ''),
-      rent_per_month: String(p.rent_per_month || ''),
-      security_deposit: String(p.security_deposit || ''),
-      selling_price: String(p.selling_price || ''),
-      condition: p.condition || '',
-      category: p.category || '',
-      subcategory: p.subcategory || '',
-      pincode: p.pincode || '', area: p.area || '',
-      city: p.city || '', state: p.state || '',
-      latitude: String(p.latitude || ''),
-      longitude: String(p.longitude || ''),
-    };
-
-    // Set category and subcategory via custom dropdowns
-    setCategoryValue(p.category || '', p.category || 'Select category');
-    setTimeout(() => setSubcategoryValue(p.subcategory || '', p.subcategory || 'Select subcategory'), 50);
-
-    loadExistingImages(p.images);
-    document.getElementById('productModalOverlay').classList.add('open');
-  }
-
-  function closeProductModal() {
-    document.getElementById('productModalOverlay').classList.remove('open');
-    editingId = null;
-    clearAllFieldErrors();
-  }
-
-  // ── Save product ──────────────────────────────────────────────
-  document.getElementById('productForm')?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const form = e.target;
-    const saveBtn = document.getElementById('modalSaveBtn');
-
-    if (!validateProductForm(form, editingId === null)) return;
-
-    const lt = currentListingType;
-    const name = form.querySelector('[name="name"]').value.trim();
-    const cat = document.getElementById('modalCategory').value;
-    const pincode = form.querySelector('[name="pincode"]').value.trim();
-    const lat = document.getElementById('modalLat').value.trim();
-    const lng = document.getElementById('modalLng').value.trim();
-
-    if (editingId === null) {
-      // ══ ADD ══
-      const fd = new FormData();
-      fd.append('name', name);
-      fd.append('description', form.querySelector('[name="description"]').value.trim());
-      fd.append('category', cat);
-      fd.append('subcategory', document.getElementById('modalSubcategory').value);
-      fd.append('listing_type', lt);
-      fd.append('pincode', pincode);
-      fd.append('area', form.querySelector('[name="area"]').value.trim());
-      fd.append('city', form.querySelector('[name="city"]').value.trim());
-      fd.append('state', form.querySelector('[name="state"]').value.trim());
-      fd.append('latitude', lat || '');
-      fd.append('longitude', lng || '');
-
-      if (lt === 'rent') {
-        fd.append('rent_per_hour', form.querySelector('[name="rent_per_hour"]').value.trim());
-        fd.append('rent_per_km', form.querySelector('[name="rent_per_km"]').value.trim());
-        fd.append('rent_per_day', form.querySelector('[name="rent_per_day"]').value.trim());
-        fd.append('rent_per_month', form.querySelector('[name="rent_per_month"]').value.trim());
-        fd.append('security_deposit', form.querySelector('[name="security_deposit"]').value.trim());
-      } else {
-        fd.append('selling_price', document.getElementById('modalSellingPrice').value.trim());
-        fd.append('condition', document.getElementById('modalCondition').value);
-      }
-
-      for (let i = 0; i < 5; i++) {
-        const slot = photoSlots[i];
-        if (slot?.file) {
-          const compressed = await compressImage(slot.file);
-          fd.append(`image${i + 1}`, compressed);
-        }
-      }
-
-      setButtonLoading(saveBtn, true);
-      let res;
-      try {
-        const resp = await fetch(API_BASE + '/auth/vendor/products', {
-          method: 'POST', body: fd, credentials: 'include'
+    for (let i = 0; i < 5; i++) {
+      const slot = photoSlots[i];
+      if (slot?.file) {
+        const fd = new FormData();
+        fd.append('image', await compressImage(slot.file));
+        await fetch(`${API_BASE}/auth/vendor/products/${editingId}/image/${i + 1}`, {
+          method: 'PUT', body: fd, credentials: 'include'
         });
-        res = await resp.json();
-      } catch {
-        toastError('Upload failed. Please try again.');
-        setButtonLoading(saveBtn, false);
-        return;
-      }
-      setButtonLoading(saveBtn, false);
-
-      if (res.success) {
-        toastSuccess('Product listed!');
-        closeProductModal();
-        await loadProducts();
-      } else if (res.message?.toLowerCase().includes('limit')) {
-        closeProductModal();
-        openUpgradeModal(res.message);
-      } else {
-        toastError(res.message || 'Failed to add product.');
-      }
-
-    } else {
-      // ══ EDIT ══
-      const snap = originalProductSnapshot;
-      const desc = form.querySelector('[name="description"]').value.trim();
-      const sub = document.getElementById('modalSubcategory').value;
-      const area = form.querySelector('[name="area"]').value.trim();
-      const city = form.querySelector('[name="city"]').value.trim();
-      const state = form.querySelector('[name="state"]').value.trim();
-
-      // FIX 2: Only send location fields if they have a value — never send null
-      // for pincode/lat/lng as backend requires at least one to always exist.
-      // Omitting them means the backend keeps the existing stored values.
-      const data = {
-        listing_type: lt,
-        name: name || undefined,
-        category: cat || undefined,
-        description: desc === '' ? null : desc,
-        subcategory: sub === '' ? null : sub,
-        pincode: pincode || undefined,
-        area: area === '' ? null : area,
-        city: city || undefined,
-        state: state || undefined,
-        latitude: lat ? parseFloat(lat) : undefined,
-        longitude: lng ? parseFloat(lng) : undefined,
-      };
-
-      if (lt === 'rent') {
-        const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
-        const rk = form.querySelector('[name="rent_per_km"]').value.trim();
-        const rd = form.querySelector('[name="rent_per_day"]').value.trim();
-        const rm = form.querySelector('[name="rent_per_month"]').value.trim();
-        const sd = form.querySelector('[name="security_deposit"]').value.trim();
-        // FIX 3: Send null to clear individual rent rates, but validation above
-        // already ensures at least one will remain non-empty.
-        data.rent_per_hour = rh === '' ? null : parseFloat(rh);
-        data.rent_per_km = rk === '' ? null : parseFloat(rk);
-        data.rent_per_day = rd === '' ? null : parseFloat(rd);
-        data.rent_per_month = rm === '' ? null : parseFloat(rm);
-        data.security_deposit = sd === '' ? null : parseFloat(sd);
-      } else {
-        const sp = document.getElementById('modalSellingPrice').value.trim();
-        const cond = document.getElementById('modalCondition').value;
-        data.selling_price = sp === '' ? null : parseFloat(sp);
-        data.condition = cond === '' ? null : cond;
-      }
-
-      // Strip undefined keys — don't send fields we're not changing
-      Object.keys(data).forEach(k => data[k] === undefined && delete data[k]);
-
-      const hasNewPhotos = photoSlots.some(s => s?.file);
-      let hasFieldChange =
-        name !== snap.name || desc !== snap.description ||
-        cat !== snap.category || sub !== snap.subcategory ||
-        pincode !== snap.pincode || area !== snap.area ||
-        city !== snap.city || state !== snap.state ||
-        lat !== snap.latitude || lng !== snap.longitude;
-
-      if (lt === 'rent') {
-        const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
-        const rk = form.querySelector('[name="rent_per_km"]').value.trim();
-        const rd = form.querySelector('[name="rent_per_day"]').value.trim();
-        const rm = form.querySelector('[name="rent_per_month"]').value.trim();
-        const sd = form.querySelector('[name="security_deposit"]').value.trim();
-        hasFieldChange = hasFieldChange ||
-          rh !== snap.rent_per_hour || rk !== snap.rent_per_km ||
-          rd !== snap.rent_per_day || rm !== snap.rent_per_month || sd !== snap.security_deposit;
-      } else {
-        const sp = document.getElementById('modalSellingPrice').value.trim();
-        const cond = document.getElementById('modalCondition').value;
-        hasFieldChange = hasFieldChange || sp !== snap.selling_price || cond !== snap.condition;
-      }
-
-      if (!hasFieldChange && !hasNewPhotos) {
-        toastError('No changes detected.');
-        return;
-      }
-
-      setButtonLoading(saveBtn, true);
-
-      const res = await apiRequest(`/auth/vendor/products/${editingId}`, 'PUT', data);
-
-      for (let i = 0; i < 5; i++) {
-        const slot = photoSlots[i];
-        if (slot?.file) {
-          const fd = new FormData();
-          fd.append('image', await compressImage(slot.file));
-          await fetch(`${API_BASE}/auth/vendor/products/${editingId}/image/${i + 1}`, {
-            method: 'PUT', body: fd, credentials: 'include'
-          });
-        }
-      }
-
-      setButtonLoading(saveBtn, false);
-      if (res.success) {
-        toastSuccess('Product updated!');
-        closeProductModal();
-        await loadProducts();
-      } else {
-        toastError(res.message || 'Update failed.');
       }
     }
-  });
 
-  // ── Delete product ────────────────────────────────────────────
-  async function confirmDelete(productId) {
-    const p = allProducts.find(x => x.id === productId);
-    const confirmed = await showConfirm({
-      title: 'Delete product?',
-      text: `"${p?.name}" and all its images will be permanently deleted.`,
-      confirmLabel: 'Delete',
-      cancelLabel: 'Cancel',
-    });
-    if (!confirmed) return;
-    const res = await apiRequest(`/auth/vendor/products/${productId}`, 'DELETE');
-    if (res.success) { toastSuccess('Product deleted.'); await loadProducts(); }
-    else toastError(res.message || 'Delete failed.');
+    setButtonLoading(saveBtn, false);
+    if (res.success) {
+      toastSuccess('Product updated!');
+      closeProductModal();
+      await loadProducts();
+    } else {
+      toastError(res.message || 'Update failed.');
+    }
   }
+});
 
-  // ── Init ──────────────────────────────────────────────────────
-  document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('addProductBtn')?.addEventListener('click', openAddModal);
-    initPhotoUpload();
-    initModalPincodeAutofill();
-    initDetectLocationBtn();
-    loadCategories();
-    loadConditions();
-    loadProducts();
+// ── Delete product ────────────────────────────────────────────
+async function confirmDelete(productId) {
+  const p = allProducts.find(x => x.id === productId);
+  const confirmed = await showConfirm({
+    title: 'Delete product?',
+    text: `"${p?.name}" and all its images will be permanently deleted.`,
+    confirmLabel: 'Delete',
+    cancelLabel: 'Cancel',
+  });
+  if (!confirmed) return;
+  const res = await apiRequest(`/auth/vendor/products/${productId}`, 'DELETE');
+  if (res.success) { toastSuccess('Product deleted.'); await loadProducts(); }
+  else toastError(res.message || 'Delete failed.');
+}
 
-    // Real-time error clearing
-    ['modalName', 'modalSellingPrice'].forEach(id => {
-      const errMap = { modalName: 'err-name', modalSellingPrice: 'err-sell-price' };
-      document.getElementById(id)?.addEventListener('input', () => clearFieldError(id, errMap[id]));
-    });
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('addProductBtn')?.addEventListener('click', openAddModal);
+  initPhotoUpload();
+  initModalPincodeAutofill();
+  initDetectLocationBtn();
+  loadCategories();
+  loadConditions();
+  loadProducts();
 
-    // Custom dropdown toggle — category & subcategory
-    document.addEventListener('click', e => {
-      const catBtn = document.getElementById('modalCategoryBtn');
-      const catDD = document.getElementById('modalCategoryDropdown');
-      const subBtn = document.getElementById('modalSubcategoryBtn');
-      const subDD = document.getElementById('modalSubcategoryDropdown');
-      if (catBtn?.contains(e.target)) {
-        catDD.classList.toggle('open');
-        subDD?.classList.remove('open');
-      } else if (subBtn?.contains(e.target)) {
-        subDD.classList.toggle('open');
-        catDD?.classList.remove('open');
-      } else {
-        catDD?.classList.remove('open');
-        subDD?.classList.remove('open');
-      }
-    });
+  // Real-time error clearing
+  ['modalName', 'modalSellingPrice'].forEach(id => {
+    const errMap = { modalName: 'err-name', modalSellingPrice: 'err-sell-price' };
+    document.getElementById(id)?.addEventListener('input', () => clearFieldError(id, errMap[id]));
   });
 
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (document.getElementById('productModalOverlay')?.classList.contains('open')) closeProductModal();
-    if (document.getElementById('previewModalOverlay')?.classList.contains('open')) closePreviewModal();
-    document.getElementById('shareModalOverlay')?.classList.remove('open');
-    document.getElementById('upgradeModalOverlay')?.classList.remove('open');
+  // Custom dropdown toggle — category & subcategory
+  document.addEventListener('click', e => {
+    const catBtn = document.getElementById('modalCategoryBtn');
+    const catDD = document.getElementById('modalCategoryDropdown');
+    const subBtn = document.getElementById('modalSubcategoryBtn');
+    const subDD = document.getElementById('modalSubcategoryDropdown');
+    if (catBtn?.contains(e.target)) {
+      catDD.classList.toggle('open');
+      subDD?.classList.remove('open');
+    } else if (subBtn?.contains(e.target)) {
+      subDD.classList.toggle('open');
+      catDD?.classList.remove('open');
+    } else {
+      catDD?.classList.remove('open');
+      subDD?.classList.remove('open');
+    }
   });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('productModalOverlay')?.classList.contains('open')) closeProductModal();
+  if (document.getElementById('previewModalOverlay')?.classList.contains('open')) closePreviewModal();
+  document.getElementById('shareModalOverlay')?.classList.remove('open');
+  document.getElementById('upgradeModalOverlay')?.classList.remove('open');
+});
