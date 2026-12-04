@@ -229,7 +229,7 @@ function showPostSignupMessage(form, message) {
     </div>
     <h1 style="text-align:center;">Check your inbox</h1>
     <p style="text-align:center;">${message}</p>
-    <a href="/vendor/login" class="btn btn-primary" style="margin-top:24px;">Go to login</a>
+    <a href="https://olrindia.com/vendor/login" class="btn btn-primary" style="margin-top:24px;">Go to login</a>
   `;
 }
 
