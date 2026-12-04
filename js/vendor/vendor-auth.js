@@ -455,32 +455,6 @@ function populateVendorDashboard(account) {
       areaInput: profileForm.area,
       statusEl: profileForm.querySelector(".pincode-status"),
     });
-
-    const saveBtn = profileForm.querySelector('button[type="submit"]');
-    profileForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const data = {
-        name: profileForm.name.value.trim(),
-        mobile: profileForm.mobile.value.trim(),
-        gst_number: profileForm.gst_number.value.trim(),
-        pincode: profileForm.pincode.value.trim(),
-        area: profileForm.area.value.trim(),
-        city: profileForm.city.value.trim(),
-        state: profileForm.state.value.trim(),
-      };
-      if (data.name.length < 2) { toastError("Name must be at least 2 characters."); return; }
-      setButtonLoading(saveBtn, true);
-      const res = await apiRequest("/auth/vendor/profile", "PUT", data);
-      setButtonLoading(saveBtn, false);
-      if (res.success) {
-        saveSessionAccount("vendor", { ...account, ...data });
-        populateVendorDashboard({ ...account, ...data });
-        toastSuccess("Profile updated!");
-        await loadVendorProfile();
-      } else {
-        toastError(res.message || "Update failed.");
-      }
-    };
   }
 
   // Logout
