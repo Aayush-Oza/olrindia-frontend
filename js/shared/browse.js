@@ -241,17 +241,10 @@ function bsAttachSentinel() {
 // ── Price label ───────────────────────────────────────────────
 function bsBuildPriceLabel(p) {
   if (p.listing_type === 'sell')
-    return p.selling_price ? `₹${p.selling_price}` : `<span style="color:var(--c-ink-faint);font-size:12px;">Price not set</span>`;
-  const type = bsActiveFilters.priceType;
-  if (type === 'hour'  && p.rent_per_hour)  return `₹${p.rent_per_hour} <span>/ hour</span>`;
-  if (type === 'km'    && p.rent_per_km)    return `₹${p.rent_per_km} <span>/ km</span>`;
-  if (type === 'day'   && p.rent_per_day)   return `₹${p.rent_per_day} <span>/ day</span>`;
-  if (type === 'month' && p.rent_per_month) return `₹${p.rent_per_month} <span>/ month</span>`;
-  if (p.rent_per_day)   return `₹${p.rent_per_day} <span>/ day</span>`;
-  if (p.rent_per_hour)  return `₹${p.rent_per_hour} <span>/ hour</span>`;
-  if (p.rent_per_month) return `₹${p.rent_per_month} <span>/ month</span>`;
-  if (p.rent_per_km)    return `₹${p.rent_per_km} <span>/ km</span>`;
-  return `<span style="color:var(--c-ink-faint);font-size:12px;">Price not available</span>`;
+    return p.price_val ? `₹${p.price_val}` : `<span style="color:var(--c-ink-faint);font-size:12px;">Price not set</span>`;
+  if (!p.price_val)
+    return `<span style="color:var(--c-ink-faint);font-size:12px;">Price not available</span>`;
+  return `₹${p.price_val} <span>/ ${p.price_label}</span>`;
 }
 
 // ── Open product page ─────────────────────────────────────────

@@ -341,9 +341,9 @@ function renderProducts() {
   }
 
   grid.innerHTML = allProducts.map(p => {
-    const img = p.images && p.images[0]
-      ? `<img class="product-img" src="${escProductText(p.images[0])}" alt="${escProductText(p.name)}" loading="lazy">`
-      : `<div class="product-img-placeholder">📦</div>`;
+    const img = p.image1
+  ? `<div class="product-img" style="background-image:url('${p.image1}')"></div>`
+  : `<div class="product-img-placeholder"></div>`;
 
     const interestText = (p.click_count || 0) > 0
       ? `${p.click_count} ${p.click_count === 1 ? 'person' : 'people'} viewed this`

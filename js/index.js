@@ -8,8 +8,8 @@ const PAGE_MORE    = 20;
 
 // ── Product card HTML ─────────────────────────────────────────
 function productCardHTML(p) {
-  const img = p.images && p.images[0]
-  ? `<div class="product-img" style="background-image:url('${p.images[0]}')"></div>`
+  const img = p.image1
+  ? `<div class="product-img" style="background-image:url('${p.image1}')"></div>`
   : `<div class="product-img-placeholder"></div>`;
 
   const price = bsBuildPriceLabel(p);

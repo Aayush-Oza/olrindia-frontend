@@ -23,9 +23,9 @@ function skeletonCardHTML() {
 // ── Product card ──────────────────────────────────────────────
 function productCardHTML(p) {
   if (p.id && p.share_slug) wishedSlugs.set(p.id, p.share_slug);
-  const img = p.images && p.images[0]
-    ? `<img class="product-img" src="${p.images[0]}" alt="${p.name}" loading="lazy">`
-    : `<div class="product-img-placeholder">📦</div>`;
+  const img = p.image1
+  ? `<div class="product-img" style="background-image:url('${p.image1}')"></div>`
+  : `<div class="product-img-placeholder"></div>`;
   const price  = buildPriceLabel(p, '');
   const wished = wishedIds.has(p.id);
   const badge  = p.vendor_badge === 'featured'

@@ -105,8 +105,8 @@ async function fetchListings(reset = false) {
 
 /* ── Build product card ──────────────────────────────────── */
 function buildCard(p) {
-  const img = p.images && p.images[0]
-  ? `<div class="product-img" style="background-image:url('${p.images[0]}')"></div>`
+  const img = p.image1
+  ? `<div class="product-img" style="background-image:url('${p.image1}')"></div>`
   : `<div class="product-img-placeholder"></div>`;
 
   const badge = p.vendor_badge === 'featured'
