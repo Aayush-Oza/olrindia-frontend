@@ -86,14 +86,20 @@ document.getElementById('profilePhotoInput')?.addEventListener('change', async f
 document.getElementById('profileForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button[type="submit"]');
+  const name    = document.getElementById('editName').value.trim();
+  const pincode = document.getElementById('editPincode').value.trim();
+  const area    = document.getElementById('editArea').value.trim();
+  const city    = document.getElementById('editCity').value.trim();
+  const state   = document.getElementById('editState').value.trim();
+
+  if (!name) { toastError('Name is required.'); return; }
+  if (!pincode || !area || !city || !state) { toastError('All location fields are required.'); return; }
+
   btn.classList.add('loading');
   const payload = {
-    name:    document.getElementById('editName').value.trim(),
+    name,
     mobile:  document.getElementById('editMobile').value.trim(),
-    pincode: document.getElementById('editPincode').value.trim(),
-    area:    document.getElementById('editArea').value.trim(),
-    city:    document.getElementById('editCity').value.trim(),
-    state:   document.getElementById('editState').value.trim(),
+    pincode, area, city, state,
   };
   const res = await apiRequest('/auth/user/profile', 'PUT', payload);
   btn.classList.remove('loading');
