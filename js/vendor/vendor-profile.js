@@ -18,21 +18,21 @@ async function loadVendorProfile() {
 
 function renderProfileFields() {
   const v = vendorProfile;
-  const nameEl    = document.getElementById('profileName');
-  const emailEl   = document.getElementById('profileEmail');
+  const nameEl = document.getElementById('profileName');
+  const emailEl = document.getElementById('profileEmail');
   const infoEmail = document.getElementById('infoEmail');
-  if (nameEl)    nameEl.textContent    = v.name  || '';
-  if (emailEl)   emailEl.textContent   = v.email || '';
+  if (nameEl) nameEl.textContent = v.name || '';
+  if (emailEl) emailEl.textContent = v.email || '';
   if (infoEmail) infoEmail.textContent = v.email || '';
   const form = document.getElementById('profileForm');
   if (!form) return;
-  form.querySelector('[name="name"]').value       = v.name       || '';
-  form.querySelector('[name="mobile"]').value     = v.mobile     || '';
+  form.querySelector('[name="name"]').value = v.name || '';
+  form.querySelector('[name="mobile"]').value = v.mobile || '';
   form.querySelector('[name="gst_number"]').value = v.gst_number || '';
-  form.querySelector('[name="pincode"]').value    = v.pincode    || '';
-  form.querySelector('[name="area"]').value       = v.area       || '';
-  form.querySelector('[name="city"]').value       = v.city       || '';
-  form.querySelector('[name="state"]').value      = v.state      || '';
+  form.querySelector('[name="pincode"]').value = v.pincode || '';
+  form.querySelector('[name="area"]').value = v.area || '';
+  form.querySelector('[name="city"]').value = v.city || '';
+  form.querySelector('[name="state"]').value = v.state || '';
   const verifiedBadge = document.getElementById('verifiedBadge');
   const featuredBadge = document.getElementById('featuredBadge');
   if (verifiedBadge) verifiedBadge.style.display = v.badge === 'verified' ? '' : 'none';
@@ -61,23 +61,23 @@ function renderProfileAvatar() {
 function renderProfilePlanSection() {
   const el = document.getElementById('profilePlanSection');
   if (!el || !vendorProfile) return;
-  const v     = vendorProfile;
-  const plan  = v.subscription_plan || 'free';
+  const v = vendorProfile;
+  const plan = v.subscription_plan || 'free';
   const label = PLAN_LABELS[plan] || plan;
   const expires = v.subscription_expires_at;
-  const badge   = v.badge;
-  const used    = v.active_product_count ?? 0;
-  const limit   = v.max_active_posts;
+  const badge = v.badge;
+  const used = v.active_product_count ?? 0;
+  const limit = v.max_active_posts;
   let expiryHtml = '';
   if (expires && plan !== 'free') {
-    const formatted   = parseExpiryDate(expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const formatted = parseExpiryDate(expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
     const expiryLabel = v.expiry_label || null;
     const urgentClass = expiryLabel ? 'expiring-soon' : '';
-    const urgentText  = expiryLabel ? ` (${expiryLabel})` : '';
+    const urgentText = expiryLabel ? ` (${expiryLabel})` : '';
     expiryHtml = `<div class="profile-plan-expires ${urgentClass}">Active until ${formatted}${urgentText}</div>`;
   }
   let badgeHtml = '';
-  if (badge === 'verified')      badgeHtml = `<span class="profile-plan-badge verified">✓ Verified vendor badge</span>`;
+  if (badge === 'verified') badgeHtml = `<span class="profile-plan-badge verified">✓ Verified vendor badge</span>`;
   else if (badge === 'featured') badgeHtml = `<span class="profile-plan-badge featured">★ Featured vendor badge</span>`;
   let pendingHtml = '';
   if (v.pending_plan && v.pending_plan !== plan) {
@@ -111,7 +111,7 @@ async function loadBillingHistory() {
   }
   el.innerHTML = billing.map(b => {
     const start = b.period_start ? new Date(b.period_start).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-    const end   = b.period_end   ? new Date(b.period_end).toLocaleDateString('en-IN',   { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+    const end = b.period_end ? new Date(b.period_end).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
     const tag = b.is_current
       ? `<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;">CURRENT</span>`
       : b.is_future
@@ -159,22 +159,26 @@ document.getElementById('profilePhotoInput')?.addEventListener('change', async f
 // ── Profile form submit ───────────────────────────────────────
 document.getElementById('profileForm')?.addEventListener('submit', async e => {
   e.preventDefault();
-  const form    = e.target;
+  const form = e.target;
   const saveBtn = form.querySelector('button[type="submit"]');
   setButtonLoading(saveBtn, true);
+  const name = form.querySelector('[name="name"]').value.trim();
+  const pincode = form.querySelector('[name="pincode"]').value.trim();
+  const area = form.querySelector('[name="area"]').value.trim();
+  const city = form.querySelector('[name="city"]').value.trim();
+  const state = form.querySelector('[name="state"]').value.trim();
+
+  if (!name) { toastError('Name is required.'); setButtonLoading(saveBtn, false); return; }
+  if (!pincode || !area || !city || !state) { toastError('All location fields are required.'); setButtonLoading(saveBtn, false); return; }
+
   const data = {
-    name:       form.querySelector('[name="name"]').value.trim(),
-    mobile:     form.querySelector('[name="mobile"]').value.trim(),
+    name,
+    mobile: form.querySelector('[name="mobile"]').value.trim(),
     gst_number: form.querySelector('[name="gst_number"]').value.trim(),
-    pincode:    form.querySelector('[name="pincode"]').value.trim(),
-    area:       form.querySelector('[name="area"]').value.trim(),
-    city:       form.querySelector('[name="city"]').value.trim(),
-    state:      form.querySelector('[name="state"]').value.trim(),
+    pincode, area, city, state,
   };
   const res = await apiRequest('/auth/vendor/profile', 'PUT', data);
   setButtonLoading(saveBtn, false);
-  if (res.success) { toastSuccess('Profile saved!'); await loadVendorProfile(); }
-  else toastError(res.message || 'Failed to save profile.');
 });
 
 // ── Pincode autofill ──────────────────────────────────────────
@@ -183,10 +187,10 @@ function initModalPincodeAutofill() {
   if (!pincodeInput) return;
   wirePincodeAutofill({
     pincodeInput,
-    areaInput:  document.getElementById('modalArea'),
-    cityInput:  document.getElementById('modalCity'),
+    areaInput: document.getElementById('modalArea'),
+    cityInput: document.getElementById('modalCity'),
     stateInput: document.getElementById('modalState'),
-    statusEl:   document.getElementById('modalPincodeStatus'),
+    statusEl: document.getElementById('modalPincodeStatus'),
   });
 }
 
@@ -250,10 +254,10 @@ document.getElementById('deleteAccountBtn')?.addEventListener('click', async () 
 document.addEventListener('DOMContentLoaded', () => {
   wirePincodeAutofill({
     pincodeInput: document.getElementById('pincode'),
-    areaInput:    document.getElementById('area'),
-    cityInput:    document.getElementById('city'),
-    stateInput:   document.getElementById('state'),
-    statusEl:     document.getElementById('pincodeStatus'),
+    areaInput: document.getElementById('area'),
+    cityInput: document.getElementById('city'),
+    stateInput: document.getElementById('state'),
+    statusEl: document.getElementById('pincodeStatus'),
   });
   loadVendorProfile();
 });
