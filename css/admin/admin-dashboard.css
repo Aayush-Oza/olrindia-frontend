@@ -690,6 +690,15 @@ body.sheet-open {
   overflow: hidden;
 }
 
+.stats-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--c-ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 20px 0 10px;
+}
+
 @media (max-width: 768px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);

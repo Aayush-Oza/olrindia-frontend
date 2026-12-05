@@ -85,30 +85,58 @@
             <button class="filter-sheet-close" id="productFilterClose">✕</button>
           </div>
           <div class="filter-sheet-body">
+
+            <!-- Listing Type -->
             <div class="filter-group">
               <span class="filter-group-label">Listing Type</span>
-              <select class="filter-select" id="productListingTypeFilter">
-                <option value="">All types</option>
-                <option value="rent">Rent</option>
-                <option value="sell">Sell</option>
-              </select>
+              <div class="filter-custom-select" id="listingTypeSelect">
+                <button class="filter-custom-select-btn" type="button">
+                  <span>All types</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="filter-custom-select-dropdown">
+                  <div class="filter-custom-select-option active" data-value="">All types</div>
+                  <div class="filter-custom-select-option" data-value="rent">Rent</div>
+                  <div class="filter-custom-select-option" data-value="sell">Sell</div>
+                </div>
+              </div>
+              <input type="hidden" id="productListingTypeFilter" value="">
             </div>
+
+            <!-- Status -->
             <div class="filter-group">
               <span class="filter-group-label">Status</span>
-              <select class="filter-select" id="productStatusFilter">
-                <option value="">All statuses</option>
-                <option value="active">Live</option>
-                <option value="inactive">Inactive</option>
-              </select>
+              <div class="filter-custom-select" id="statusSelect">
+                <button class="filter-custom-select-btn" type="button">
+                  <span>All statuses</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="filter-custom-select-dropdown">
+                  <div class="filter-custom-select-option active" data-value="">All statuses</div>
+                  <div class="filter-custom-select-option" data-value="active">Live</div>
+                  <div class="filter-custom-select-option" data-value="inactive">Inactive</div>
+                </div>
+              </div>
+              <input type="hidden" id="productStatusFilter" value="">
             </div>
+
+            <!-- Reviewed -->
             <div class="filter-group">
               <span class="filter-group-label">Reviewed</span>
-              <select class="filter-select" id="productReviewedFilter">
-                <option value="">All products</option>
-                <option value="viewed">Viewed</option>
-                <option value="unviewed">Unviewed</option>
-              </select>
+              <div class="filter-custom-select" id="reviewedSelect">
+                <button class="filter-custom-select-btn" type="button">
+                  <span>All products</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="filter-custom-select-dropdown">
+                  <div class="filter-custom-select-option active" data-value="">All products</div>
+                  <div class="filter-custom-select-option" data-value="viewed">Viewed</div>
+                  <div class="filter-custom-select-option" data-value="unviewed">Unviewed</div>
+                </div>
+              </div>
+              <input type="hidden" id="productReviewedFilter" value="">
             </div>
+
           </div>
           <div class="filter-sheet-foot">
             <button class="filter-clear-btn" id="productFilterClear">Clear all</button>

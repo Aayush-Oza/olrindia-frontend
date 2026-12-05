@@ -57,14 +57,51 @@
     <div class="dash-page">
       <div class="dash-panel active" id="panel-overview">
         <div class="panel-head"><h2>Overview</h2></div>
+
+        <!-- ── Users & Vendors ── -->
+        <div class="stats-section-label">Users & Vendors</div>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">Total users</div><div class="stat-value" id="statUsers">–</div></div>
-          <div class="stat-card"><div class="stat-label">Total vendors</div><div class="stat-value" id="statVendors">–</div></div>
-          <div class="stat-card"><div class="stat-label">Total products</div><div class="stat-value" id="statProducts">–</div></div>
-          <div class="stat-card"><div class="stat-label">Live products</div><div class="stat-value" id="statActiveProducts">–</div></div>
-          <div class="stat-card stat-card-warn"><div class="stat-label">Flagged vendors</div><div class="stat-value" id="statFlagged">–</div></div>
-          <div class="stat-card stat-card-danger"><div class="stat-label">Suspended vendors</div><div class="stat-value" id="statSuspended">–</div></div>
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value" id="statUsers">–</div></div>
+          <div class="stat-card"><div class="stat-label">Total Vendors</div><div class="stat-value" id="statVendors">–</div></div>
+          <div class="stat-card"><div class="stat-label">Verified Vendors</div><div class="stat-value" id="statVerifiedVendors">–</div></div>
+          <div class="stat-card stat-card-warn"><div class="stat-label">Flagged Vendors</div><div class="stat-value" id="statFlagged">–</div></div>
+          <div class="stat-card stat-card-danger"><div class="stat-label">Suspended Vendors</div><div class="stat-value" id="statSuspended">–</div></div>
         </div>
+
+        <!-- ── Products ── -->
+        <div class="stats-section-label">Products</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value" id="statProducts">–</div></div>
+          <div class="stat-card"><div class="stat-label">Live Products</div><div class="stat-value" id="statActiveProducts">–</div></div>
+          <div class="stat-card"><div class="stat-label">Inactive Products</div><div class="stat-value" id="statInactiveProducts">–</div></div>
+          <div class="stat-card"><div class="stat-label">Rent Listings</div><div class="stat-value" id="statRentProducts">–</div></div>
+          <div class="stat-card"><div class="stat-label">Sell Listings</div><div class="stat-value" id="statSellProducts">–</div></div>
+          <div class="stat-card"><div class="stat-label">Live Rent</div><div class="stat-value" id="statActiveRentProducts">–</div></div>
+          <div class="stat-card"><div class="stat-label">Live Sell</div><div class="stat-value" id="statActiveSellProducts">–</div></div>
+          <div class="stat-card stat-card-warn"><div class="stat-label">Unreviewed</div><div class="stat-value" id="statUnreviewed">–</div></div>
+          <div class="stat-card stat-card-danger"><div class="stat-label">Admin Removed</div><div class="stat-value" id="statAdminRemoved">–</div></div>
+        </div>
+
+        <!-- ── Plans ── -->
+        <div class="stats-section-label">Vendors by Plan</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Free</div><div class="stat-value" id="statPlanFree">–</div></div>
+          <div class="stat-card"><div class="stat-label">Starter</div><div class="stat-value" id="statPlanStarter">–</div></div>
+          <div class="stat-card"><div class="stat-label">Growth</div><div class="stat-value" id="statPlanGrowth">–</div></div>
+          <div class="stat-card"><div class="stat-label">Premium</div><div class="stat-value" id="statPlanPremium">–</div></div>
+          <div class="stat-card"><div class="stat-label">Starter Yearly</div><div class="stat-value" id="statPlanStarterYearly">–</div></div>
+          <div class="stat-card"><div class="stat-label">Growth Yearly</div><div class="stat-value" id="statPlanGrowthYearly">–</div></div>
+          <div class="stat-card"><div class="stat-label">Premium Yearly</div><div class="stat-value" id="statPlanPremiumYearly">–</div></div>
+        </div>
+
+        <!-- ── This Month ── -->
+        <div class="stats-section-label">This Month</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">New Users</div><div class="stat-value" id="statNewUsers">–</div></div>
+          <div class="stat-card"><div class="stat-label">New Vendors</div><div class="stat-value" id="statNewVendors">–</div></div>
+          <div class="stat-card"><div class="stat-label">New Products</div><div class="stat-value" id="statNewProducts">–</div></div>
+        </div>
+
       </div>
     </div>
   </div>

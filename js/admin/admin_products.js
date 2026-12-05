@@ -7,6 +7,57 @@ const state = { page: 1, hasMore: true, loading: false };
 let pendingProductId = null;
 const PER_PAGE = 20;
 
+// ── Custom select setup ───────────────────────────────────────
+const CUSTOM_SELECT_MAP = {
+  listingTypeSelect: 'productListingTypeFilter',
+  statusSelect:      'productStatusFilter',
+  reviewedSelect:    'productReviewedFilter',
+};
+
+function setupCustomSelect(wrapperId) {
+  const wrapper  = document.getElementById(wrapperId);
+  if (!wrapper) return;
+  const btn      = wrapper.querySelector('.filter-custom-select-btn');
+  const dropdown = wrapper.querySelector('.filter-custom-select-dropdown');
+  const label    = btn.querySelector('span');
+  const options  = wrapper.querySelectorAll('.filter-custom-select-option');
+  const hiddenId = CUSTOM_SELECT_MAP[wrapperId];
+
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    document.querySelectorAll('.filter-custom-select-dropdown.open').forEach(d => {
+      if (d !== dropdown) d.classList.remove('open');
+    });
+    dropdown.classList.toggle('open');
+  });
+
+  options.forEach(opt => {
+    opt.addEventListener('click', () => {
+      options.forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      label.textContent = opt.textContent;
+      dropdown.classList.remove('open');
+      if (hiddenId) document.getElementById(hiddenId).value = opt.dataset.value;
+    });
+  });
+}
+
+function resetCustomSelect(wrapperId) {
+  const wrapper = document.getElementById(wrapperId);
+  if (!wrapper) return;
+  const opts    = wrapper.querySelectorAll('.filter-custom-select-option');
+  const label   = wrapper.querySelector('.filter-custom-select-btn span');
+  const hiddenId = CUSTOM_SELECT_MAP[wrapperId];
+  opts.forEach((o, i) => o.classList.toggle('active', i === 0));
+  if (label) label.textContent = opts[0]?.textContent || '';
+  if (hiddenId) document.getElementById(hiddenId).value = '';
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.filter-custom-select-dropdown.open')
+    .forEach(d => d.classList.remove('open'));
+});
+
 // ── Load ──────────────────────────────────────────────────────
 async function loadProducts(reset = true) {
   if (reset) { state.page = 1; state.hasMore = true; }
@@ -15,8 +66,8 @@ async function loadProducts(reset = true) {
 
   const params      = new URLSearchParams();
   const search      = document.getElementById('productSearch')?.value.trim() || '';
-  const status      = document.getElementById('productStatusFilter')?.value || '';
-  const reviewed    = document.getElementById('productReviewedFilter')?.value || '';
+  const status      = document.getElementById('productStatusFilter')?.value      || '';
+  const reviewed    = document.getElementById('productReviewedFilter')?.value    || '';
   const listingType = document.getElementById('productListingTypeFilter')?.value || '';
 
   if (search)      params.set('search',       search);
@@ -34,7 +85,6 @@ async function loadProducts(reset = true) {
   renderProducts(res.products, reset);
   renderActiveFilters();
 
-  // Load more button
   const wrap = document.getElementById('productLoadMoreWrap');
   if (wrap) wrap.style.display = state.hasMore ? 'block' : 'none';
 
@@ -69,7 +119,10 @@ function renderProducts(products, reset = true) {
       </td>
       <td>${p.vendor_name}</td>
       <td>${p.city || '—'}</td>
-      <td>${p.active ? '<span style="color:var(--c-success);font-weight:600;">Live</span>' : '<span style="color:var(--c-error);font-weight:600;">Inactive</span>'}</td>
+      <td>${p.active
+        ? '<span style="color:var(--c-success);font-weight:600;">Live</span>'
+        : '<span style="color:var(--c-error);font-weight:600;">Inactive</span>'
+      }</td>
       <td>
         <button class="admin-action-btn danger" data-action="remove-product" data-id="${p.id}" data-slug="${p.slug}">Remove</button>
       </td>
@@ -114,29 +167,28 @@ function renderProducts(products, reset = true) {
 
 // ── Active filter chips ───────────────────────────────────────
 const LABELS = {
-  status:      { active: 'Live only',      inactive: 'Inactive only' },
-  reviewed:    { viewed: 'Viewed only',    unviewed: 'Unviewed only' },
-  listing_type: { rent: 'Rent only',       sell: 'Sell only' },
+  listing_type: { rent: 'Rent only',     sell: 'Sell only'      },
+  status:       { active: 'Live only',   inactive: 'Inactive only' },
+  reviewed:     { viewed: 'Viewed only', unviewed: 'Unviewed only' },
 };
 
 function renderActiveFilters() {
-  const container = document.getElementById('productActiveFilters');
+  const container   = document.getElementById('productActiveFilters');
   if (!container) return;
 
+  const listingType = document.getElementById('productListingTypeFilter')?.value || '';
   const status      = document.getElementById('productStatusFilter')?.value      || '';
   const reviewed    = document.getElementById('productReviewedFilter')?.value    || '';
-  const listingType = document.getElementById('productListingTypeFilter')?.value || '';
 
   const chips = [];
   if (listingType) chips.push({ key: 'listing_type', label: LABELS.listing_type[listingType] });
   if (status)      chips.push({ key: 'status',       label: LABELS.status[status] });
   if (reviewed)    chips.push({ key: 'reviewed',     label: LABELS.reviewed[reviewed] });
 
-  // Update filter count badge
   const badge = document.getElementById('productFilterCount');
   const btn   = document.getElementById('productFilterBtn');
   if (badge) {
-    badge.textContent  = chips.length;
+    badge.textContent   = chips.length;
     badge.style.display = chips.length ? 'inline-flex' : 'none';
   }
   if (btn) btn.classList.toggle('has-filters', chips.length > 0);
@@ -150,10 +202,10 @@ function renderActiveFilters() {
 
   container.querySelectorAll('[data-clear]').forEach(chip => {
     chip.addEventListener('click', () => {
-      if (chip.dataset.clear === 'listing_type') document.getElementById('productListingTypeFilter').value = '';
-      if (chip.dataset.clear === 'status')       document.getElementById('productStatusFilter').value      = '';
-      if (chip.dataset.clear === 'reviewed')     document.getElementById('productReviewedFilter').value    = '';
-      window.filterBadgeUpdaters?.product?.();
+      const key = chip.dataset.clear;
+      if (key === 'listing_type') resetCustomSelect('listingTypeSelect');
+      if (key === 'status')       resetCustomSelect('statusSelect');
+      if (key === 'reviewed')     resetCustomSelect('reviewedSelect');
       loadProducts();
     });
   });
@@ -166,7 +218,7 @@ const removeReason = document.getElementById('removeReasonInput');
 document.getElementById('productListBody')?.addEventListener('click', e => {
   const btn = e.target.closest('button[data-action="remove-product"]');
   if (!btn) return;
-  pendingProductId = btn.dataset.id;
+  pendingProductId   = btn.dataset.id;
   removeReason.value = '';
   removeModal.classList.add('is-open');
 });
@@ -190,10 +242,9 @@ document.getElementById('removeProductConfirm')?.addEventListener('click', async
 
 // ── Clear all filters ─────────────────────────────────────────
 document.getElementById('productFilterClear')?.addEventListener('click', () => {
-  document.getElementById('productListingTypeFilter').value = '';
-  document.getElementById('productStatusFilter').value      = '';
-  document.getElementById('productReviewedFilter').value    = '';
-  window.filterBadgeUpdaters?.product?.();
+  resetCustomSelect('listingTypeSelect');
+  resetCustomSelect('statusSelect');
+  resetCustomSelect('reviewedSelect');
   loadProducts();
 });
 
@@ -201,11 +252,11 @@ document.getElementById('productFilterClear')?.addEventListener('click', () => {
 document.addEventListener('DOMContentLoaded', () => {
   loadAdminProfile();
   setupFilterSheet('product', ['productListingTypeFilter', 'productStatusFilter', 'productReviewedFilter']);
+  setupCustomSelect('listingTypeSelect');
+  setupCustomSelect('statusSelect');
+  setupCustomSelect('reviewedSelect');
 
   document.getElementById('productSearch')?.addEventListener('input', debounce(loadProducts, 400));
-  document.getElementById('productStatusFilter')?.addEventListener('change', loadProducts);
-  document.getElementById('productReviewedFilter')?.addEventListener('change', loadProducts);
-  document.getElementById('productListingTypeFilter')?.addEventListener('change', loadProducts);
   document.getElementById('productFilterApply')?.addEventListener('click', () => {
     closeFilterSheet('product');
     loadProducts();
