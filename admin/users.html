@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../css/variables.css?v=24">
   <link rel="stylesheet" href="../css/base.css?v=24">
   <link rel="stylesheet" href="../css/components.css?v=24">
+  <link rel="stylesheet" href="../css/index.css?v=24">
   <link rel="stylesheet" href="../css/admin/admin-dashboard.css?v=24">
 </head>
 <body>
@@ -58,6 +59,7 @@
     <div class="dash-page">
       <div class="dash-panel active" id="panel-users">
         <div class="panel-head"><h2>Users</h2></div>
+
         <div class="filter-row-inner" style="padding:0 0 10px;">
           <div class="nav-search">
             <svg class="nav-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -72,6 +74,7 @@
             <span class="filter-count-badge" id="userFilterCount" style="display:none;">0</span>
           </button>
         </div>
+
         <div class="active-filters" id="userActiveFilters"></div>
 
         <div class="filter-overlay" id="userFilterOverlay"></div>
@@ -82,12 +85,16 @@
           </div>
           <div class="filter-sheet-body">
             <div class="filter-group">
-              <span class="filter-group-label">Location</span>
-              <div class="filter-location-row">
-                <input class="filter-input" type="text" id="userCityFilter" placeholder="City">
-                <input class="filter-input" type="text" id="userAreaFilter" placeholder="Area">
-              </div>
-              <input class="filter-input" type="text" id="userStateFilter" placeholder="State" style="margin-top:8px;">
+              <span class="filter-group-label">City</span>
+              <input class="filter-input" type="text" id="userCityFilter" placeholder="e.g. Mumbai">
+            </div>
+            <div class="filter-group">
+              <span class="filter-group-label">Area</span>
+              <input class="filter-input" type="text" id="userAreaFilter" placeholder="e.g. Andheri">
+            </div>
+            <div class="filter-group">
+              <span class="filter-group-label">State</span>
+              <input class="filter-input" type="text" id="userStateFilter" placeholder="e.g. Maharashtra">
             </div>
           </div>
           <div class="filter-sheet-foot">
@@ -99,6 +106,11 @@
         <div id="userListBody">
           <div class="admin-empty">Loading users…</div>
         </div>
+
+        <div id="userLoadMoreWrap" style="display:none;text-align:center;padding:20px 0;">
+          <button class="btn btn-secondary" id="userLoadMoreBtn">Load more</button>
+        </div>
+
       </div>
     </div>
   </div>

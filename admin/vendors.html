@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../css/variables.css?v=24">
   <link rel="stylesheet" href="../css/base.css?v=24">
   <link rel="stylesheet" href="../css/components.css?v=24">
+  <link rel="stylesheet" href="../css/index.css?v=24">
   <link rel="stylesheet" href="../css/admin/admin-dashboard.css?v=24">
 </head>
 <body>
@@ -58,6 +59,7 @@
     <div class="dash-page">
       <div class="dash-panel active" id="panel-vendors">
         <div class="panel-head"><h2>Vendors</h2></div>
+
         <div class="filter-row-inner" style="padding:0 0 10px;">
           <div class="nav-search">
             <svg class="nav-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -72,6 +74,7 @@
             <span class="filter-count-badge" id="vendorFilterCount" style="display:none;">0</span>
           </button>
         </div>
+
         <div class="active-filters" id="vendorActiveFilters"></div>
 
         <div class="filter-overlay" id="vendorFilterOverlay"></div>
@@ -81,34 +84,65 @@
             <button class="filter-sheet-close" id="vendorFilterClose">✕</button>
           </div>
           <div class="filter-sheet-body">
+
+            <!-- City -->
             <div class="filter-group">
-              <span class="filter-group-label">Location</span>
-              <div class="filter-location-row">
-                <input class="filter-input" type="text" id="vendorCityFilter" placeholder="City">
-                <input class="filter-input" type="text" id="vendorAreaFilter" placeholder="Area">
-              </div>
-              <input class="filter-input" type="text" id="vendorStateFilter" placeholder="State" style="margin-top:8px;">
+              <span class="filter-group-label">City</span>
+              <input class="filter-input" type="text" id="vendorCityFilter" placeholder="e.g. Mumbai">
             </div>
+
+            <!-- Area -->
+            <div class="filter-group">
+              <span class="filter-group-label">Area</span>
+              <input class="filter-input" type="text" id="vendorAreaFilter" placeholder="e.g. Andheri">
+            </div>
+
+            <!-- State -->
+            <div class="filter-group">
+              <span class="filter-group-label">State</span>
+              <input class="filter-input" type="text" id="vendorStateFilter" placeholder="e.g. Maharashtra">
+            </div>
+
+            <!-- Plan -->
             <div class="filter-group">
               <span class="filter-group-label">Plan</span>
-              <select class="filter-select" id="vendorPlanFilter">
-                <option value="">All plans</option>
-                <option value="trial">Trial</option>
-                <option value="free">Free</option>
-                <option value="starter">Starter</option>
-                <option value="growth">Growth</option>
-                <option value="premium">Premium</option>
-              </select>
+              <div class="filter-custom-select" id="vendorPlanSelect">
+                <button class="filter-custom-select-btn" type="button">
+                  <span>All plans</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="filter-custom-select-dropdown">
+                  <div class="filter-custom-select-option active" data-value="">All plans</div>
+                  <div class="filter-custom-select-option" data-value="free">Free</div>
+                  <div class="filter-custom-select-option" data-value="starter">Starter</div>
+                  <div class="filter-custom-select-option" data-value="growth">Growth</div>
+                  <div class="filter-custom-select-option" data-value="premium">Premium</div>
+                  <div class="filter-custom-select-option" data-value="starter_yearly">Starter Yearly</div>
+                  <div class="filter-custom-select-option" data-value="growth_yearly">Growth Yearly</div>
+                  <div class="filter-custom-select-option" data-value="premium_yearly">Premium Yearly</div>
+                </div>
+              </div>
+              <input type="hidden" id="vendorPlanFilter" value="">
             </div>
+
+            <!-- Status -->
             <div class="filter-group">
               <span class="filter-group-label">Status</span>
-              <select class="filter-select" id="vendorFlagFilter">
-                <option value="">All vendors</option>
-                <option value="active">Active only</option>
-                <option value="flagged">Has strikes</option>
-                <option value="suspended">Suspended</option>
-              </select>
+              <div class="filter-custom-select" id="vendorFlagSelect">
+                <button class="filter-custom-select-btn" type="button">
+                  <span>All vendors</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="filter-custom-select-dropdown">
+                  <div class="filter-custom-select-option active" data-value="">All vendors</div>
+                  <div class="filter-custom-select-option" data-value="active">Active only</div>
+                  <div class="filter-custom-select-option" data-value="flagged">Has strikes</div>
+                  <div class="filter-custom-select-option" data-value="suspended">Suspended</div>
+                </div>
+              </div>
+              <input type="hidden" id="vendorFlagFilter" value="">
             </div>
+
           </div>
           <div class="filter-sheet-foot">
             <button class="filter-clear-btn" id="vendorFilterClear">Clear all</button>
@@ -119,6 +153,11 @@
         <div id="vendorListBody">
           <div class="admin-empty">Loading vendors…</div>
         </div>
+
+        <div id="vendorLoadMoreWrap" style="display:none;text-align:center;padding:20px 0;">
+          <button class="btn btn-secondary" id="vendorLoadMoreBtn">Load more</button>
+        </div>
+
       </div>
     </div>
   </div>
@@ -127,7 +166,7 @@
   <div class="product-modal-overlay" id="unflagModal">
     <div class="product-modal-box">
       <h3 class="product-modal-title">Unflag this vendor?</h3>
-      <p class="product-modal-text" id="unflagModalText">This resets their strike count to 0 and reactivates their account if suspended.</p>
+      <p class="product-modal-text">This resets their strike count to 0 and reactivates their account if suspended.</p>
       <div class="product-modal-actions">
         <button class="btn btn-secondary" id="unflagCancel">Cancel</button>
         <button class="btn btn-primary" id="unflagConfirm">Unflag vendor</button>
