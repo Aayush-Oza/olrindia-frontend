@@ -253,7 +253,7 @@ function renderVendorStoreBtn(vendorId, vendorName, storeSlug) {
   if (!storeSlug) { el.innerHTML = ''; return; }
   el.innerHTML = `
     <a
-      href="/store/${storeSlug}"
+      href="/vendor/${storeSlug}"
       style="
         display:inline-flex;align-items:center;gap:7px;
         margin-top:10px;
