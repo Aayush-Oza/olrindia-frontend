@@ -318,9 +318,9 @@ async function loadRelatedProducts(category, listingType, excludeId) {
 }
 
 function buildRelatedCard(p, listingType) {
-  const imgHtml = (p.images && p.images[0])
-    ? `<div class="product-img" style="background-image:url('${p.images[0]}')"></div>`
-    : `<div class="product-img-placeholder">📦</div>`;
+  const imgHtml = p.image1
+  ? `<div class="product-img" style="background-image:url('${p.image1}')"></div>`
+  : `<div class="product-img-placeholder"></div>`;
 
   const badgeHtml = p.vendor_badge === 'featured'
     ? `<span class="vendor-badge badge-premium">★ Top Vendor</span>`
