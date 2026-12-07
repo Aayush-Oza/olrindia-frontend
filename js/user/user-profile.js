@@ -178,6 +178,7 @@ document.getElementById('deleteAccountBtn')?.addEventListener('click', async () 
 });
 
 // ── Init ──────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async() => {
+  await loadNavUser();
   loadUserProfile();
 });
