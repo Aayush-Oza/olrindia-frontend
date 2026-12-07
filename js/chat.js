@@ -23,10 +23,9 @@ let activeConvExists = false;   // true once the open conversation doc exists in
 function waitForFirebaseReady() {
   return new Promise(resolve => {
     if (window.firebaseReady) return resolve(true);
-    const iv = setInterval(() => {
-      if (window.firebaseReady) { clearInterval(iv); resolve(true); }
-    }, 100);
-    setTimeout(() => { clearInterval(iv); resolve(!!window.firebaseReady); }, 8000);
+    window.__firebaseReadyCallbacks = window.__firebaseReadyCallbacks || [];
+    window.__firebaseReadyCallbacks.push(resolve);
+    setTimeout(() => resolve(!!window.firebaseReady), 8000);
   });
 }
 

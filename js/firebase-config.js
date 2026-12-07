@@ -85,5 +85,7 @@
   window.fsLimit = limit;
 
   window.firebaseReady = true;
+  (window.__firebaseReadyCallbacks || []).forEach(fn => fn(true));
+  window.__firebaseReadyCallbacks = [];
   console.log("[Firebase] Ready (auth + firestore)");
 })();
