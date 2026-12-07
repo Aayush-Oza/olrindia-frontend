@@ -18,9 +18,18 @@
     content="Read OLR India's Terms & Conditions. Understand the rules for using India's online rental and resale marketplace - for customers renting or buying pre-owned products and vendors listing items.">
   <meta name="keywords"
     content="OLR India terms and conditions, olrindia terms of service, rental resale marketplace terms india, online rental india terms, buy sell second hand india terms, olr india legal">
-  <meta name="author" content="OLR India">
+  <meta name="author" content="Aayush Oza">
+  <meta name="developer" content="Aayush Oza">
+  <meta name="designer" content="Aayush Oza">
+  <meta name="creator" content="Aayush Oza - aayushoza.netlify.app">
+  <meta name="application-name" content="OLR India">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://olrindia.com/terms">
+
+  <!-- ── APP LINKS (Android app + manifest) ── -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="alternate" href="android-app://com.olrindia.app/https/olrindia.com/">
+  <meta name="google-play-app" content="app-id=com.olrindia.app">
 
   <!-- ── OPEN GRAPH ── -->
   <meta property="og:type" content="website">
@@ -44,7 +53,7 @@
   <meta name="twitter:image" content="https://olrindia.com/assets/og-banner.jpg">
   <meta name="twitter:image:alt" content="OLR India - Online Rental & Resale Marketplace">
 
-  <!-- ── SCHEMA ── -->
+  <!-- ── SCHEMA: WebPage ── -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -66,6 +75,55 @@
   }
   </script>
 
+  <!-- ── SCHEMA: Organization ── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://olrindia.com/#organization",
+    "name": "OLR India",
+    "alternateName": ["OLR", "Online Rental India", "olrindia.com", "OLR India Marketplace", "OLR India Rental & Resale"],
+    "url": "https://olrindia.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://olrindia.com/assets/logo.png",
+      "width": 200,
+      "height": 60
+    },
+    "image": "https://olrindia.com/assets/og-banner.jpg",
+    "description": "OLR India (Online Rental India) is an Indian online rental and pre-owned goods marketplace at olrindia.com.",
+    "foundingDate": "2024",
+    "areaServed": { "@type": "Country", "name": "India" },
+    "serviceType": ["Online Rental Marketplace", "Pre-Owned Goods Marketplace", "Buy and Sell Platform"],
+    "creator": { "@id": "https://aayushoza.netlify.app/#person" },
+    "sameAs": [
+      "https://www.instagram.com/olr_india",
+      "https://facebook.com/olrindia",
+      "https://play.google.com/store/apps/details?id=com.olrindia.app"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "email": "support@olrindia.com",
+      "contactType": "customer support",
+      "areaServed": "IN",
+      "availableLanguage": ["English", "Hindi"]
+    }
+  }
+  </script>
+
+  <!-- ── SCHEMA: Person ── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://aayushoza.netlify.app/#person",
+    "name": "Aayush Oza",
+    "url": "https://aayushoza.netlify.app",
+    "jobTitle": "Full-Stack Web Developer",
+    "description": "Developer who built OLR India (olrindia.com) and the OLR India app."
+  }
+  </script>
+
   <!-- ── FAVICON & FONTS ── -->
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,6 +137,24 @@
   <link rel="stylesheet" href="css/legal.css?v=28">
   <link rel="stylesheet" href="css/footer.css?v=28">
   <link rel="stylesheet" href="css/index.css?v=28">
+
+  <!-- Meta Pixel Code -->
+  <script>
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ?
+          n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+      }; if (!f._fbq) f._fbq = n;
+      n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s)
+    }(window,
+      document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1083939711042882'); fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1083939711042882&ev=PageView&noscript=1" /></noscript>
+  <!-- End Meta Pixel Code -->
+
 </head>
 
 <body>
