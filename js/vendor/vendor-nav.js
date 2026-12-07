@@ -44,6 +44,14 @@ async function loadVendorProfile(onLoaded) {
   renderNavAvatar();
   renderSuspendedBanner();
   if (typeof onLoaded === 'function') onLoaded(vendorProfile);
+
+  // Start unread badge listener on every page
+  if (!chatMyUid) {
+    const ok = await initChatAuth('vendor');
+    if (ok) listenToUnreadBadge();
+  } else {
+    listenToUnreadBadge();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

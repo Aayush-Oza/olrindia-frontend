@@ -16,6 +16,15 @@ async function loadNavUser() {
   document.getElementById('navUserAvatarMobile').innerHTML = html;
   document.getElementById('navUserName').textContent = u.name || '';
   document.getElementById('navUserNameMobile').textContent = u.name || '';
+
+  // Start unread badge listener on every page
+  if (!chatMyUid) {
+    const ok = await initChatAuth('user');
+    if (ok) listenToUnreadBadge();
+  } else {
+    listenToUnreadBadge();
+  }
+
   return u;
 }
 
