@@ -70,15 +70,21 @@ function renderPlanUsageStrip() {
 document.getElementById('planUsageUpgradeBtn')?.addEventListener('click', () => openUpgradeModal());
 
 // ── Load vendor profile ───────────────────────────────────────
-async function loadVendorProfile() {
+async function loadVendorProfile(onLoaded) {
   const res = await apiRequest('/auth/vendor/profile', 'GET');
   if (!res.success) return;
   vendorProfile = res.vendor;
   renderNavAvatar();
   renderSuspendedBanner();
-  renderPlanUsageStrip();
-}
+  if (typeof onLoaded === 'function') onLoaded(vendorProfile);
 
+  if (!chatMyUid) {
+    const ok = await initChatAuth('vendor');
+    if (ok) listenToUnreadBadge();
+  } else {
+    listenToUnreadBadge();
+  }
+}
 // ── Load categories ───────────────────────────────────────────
 async function loadCategories() {
   const res = await apiRequest('/auth/vendor/categories', 'GET');

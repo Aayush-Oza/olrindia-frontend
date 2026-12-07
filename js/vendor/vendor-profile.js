@@ -14,6 +14,12 @@ async function loadVendorProfile() {
   renderProfileAvatar();
   renderProfilePlanSection();
   await loadBillingHistory();
+  if (!chatMyUid) {
+    const ok = await initChatAuth('vendor');
+    if (ok) listenToUnreadBadge();
+  } else {
+    listenToUnreadBadge();
+  }
 }
 
 function renderProfileFields() {
