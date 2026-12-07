@@ -148,7 +148,7 @@ function renderVendors(vendors, reset = true) {
 
   body.querySelectorAll('.admin-row-clickable').forEach(el => {
     el.addEventListener('click', () => {
-      window.location.href = `/vendor/${el.dataset.storeSlug}?admin=1`;
+      window.location.href = `/store/${el.dataset.storeSlug}?admin=1`;
     });
   });
 }

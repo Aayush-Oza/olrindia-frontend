@@ -1,7 +1,7 @@
 /* ── Helpers ─────────────────────────────────────────────── */
 function getStoreSlug() {
   const parts = window.location.pathname.split('/').filter(Boolean);
-  if (parts[0] === 'vendor' && parts[1]) return parts[1];
+  if (parts[0] === 'store' && parts[1]) return parts[1];
   return '';
 }
 
@@ -57,7 +57,7 @@ async function fetchListings(reset = false) {
   const slug = getStoreSlug();
 
   try {
-    let url = `/products/vendor/${slug}?page=${currentPage}&per_page=20`;
+    let url = `/products/store/${slug}?page=${currentPage}&per_page=20`;
     if (currentType !== 'all') url += `&listing_type=${currentType}`;
     if (currentSearch)         url += `&search=${encodeURIComponent(currentSearch)}`;
 
@@ -305,7 +305,7 @@ document.getElementById('suspendConfirm')?.addEventListener('click', async () =>
 
 /* ── SEO ─────────────────────────────────────────────────── */
 function updateSEO(v) {
-  const storeUrl = `https://olrindia.com/vendor/${v.store_slug}`;
+  const storeUrl = `https://olrindia.com/store/${v.store_slug}`;
   const title    = `${v.name}'s Store – OLR India`;
   const cityText = v.city || 'India';
   const total    = v.total_listings || 0;
@@ -387,7 +387,7 @@ async function loadStore() {
 
     const res = isAdminView
       ? await apiRequest(`/auth/admin/vendors/slug/${slug}`, 'GET')
-      : await apiRequest(`/products/vendor/${slug}?page=1&per_page=20`, 'GET');
+      : await apiRequest(`/products/store/${slug}?page=1&per_page=20`, 'GET');
 
     if (!res.success) { showError(res.message || 'Store not found.'); return; }
 
@@ -406,7 +406,7 @@ async function loadStore() {
       renderAdminVendorInfo(res.vendor);
       renderAdminStrikes(res.strikes || []);
 
-      const listRes = await apiRequest(`/products/vendor/${slug}?page=1&per_page=20`, 'GET');
+      const listRes = await apiRequest(`/products/store/${slug}?page=1&per_page=20`, 'GET');
       if (listRes.success && listRes.products.length) {
         const grid = document.getElementById('vsGrid');
         listRes.products.forEach(p => grid.insertAdjacentHTML('beforeend', buildCard(p)));

@@ -139,6 +139,12 @@ async function startChat() {
     return;
   }
 
+  // ── Show disclaimer if not yet seen ──
+  if (profileRes.success && !profileRes.user.chat_disclaimer_seen) {
+    showChatDisclaimer(() => startChat());
+    return;
+  }
+
   const account = getSessionAccount('user');
   if (!account || !currentProduct || !currentVendor) {
     toastError('Something went wrong. Please refresh and try again.');
@@ -167,6 +173,71 @@ async function startChat() {
   }
   openChatOverlay();
   openThread(convId);
+}
+
+function showChatDisclaimer(onProceed) {
+  document.getElementById('chatDisclaimerModal')?.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'chatDisclaimerModal';
+  modal.style.cssText = `
+    position:fixed;inset:0;background:rgba(0,0,0,0.65);
+    z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      background:#fff;border-radius:14px;padding:32px 28px 28px;
+      max-width:420px;width:100%;
+      border-top:4px solid #b91c1c;
+    ">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+          <path d="M12 2L2 20h20L12 2Z" stroke="#b91c1c" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 9v5" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="17" r="1" fill="#b91c1c"/>
+        </svg>
+        <span style="font-size:16px;font-weight:700;color:#111;font-family:'Poppins',sans-serif;letter-spacing:-.01em;">
+          Important Notice
+        </span>
+      </div>
+
+      <p style="font-size:13.5px;color:#374151;line-height:1.75;margin:0 0 14px;font-family:'Inter',sans-serif;">
+        OLR India is strictly a platform for connecting buyers and vendors. 
+        <strong style="color:#111;">We are not a party to any transaction</strong> -financial or otherwise -that takes place between you and the vendor.
+      </p>
+      <p style="font-size:13.5px;color:#374151;line-height:1.75;margin:0 0 20px;font-family:'Inter',sans-serif;">
+        All payments, rentals, and purchase agreements are <strong style="color:#111;">solely your responsibility.</strong> 
+        OLR India holds no liability for any disputes, losses, fraud, or damages arising from transactions conducted outside this platform.
+      </p>
+
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px 14px;margin-bottom:22px;">
+        <p style="font-size:12.5px;color:#7f1d1d;margin:0;line-height:1.6;font-family:'Inter',sans-serif;">
+          ⚠ Do not transfer any money or share sensitive personal or financial information before verifying the vendor independently.
+        </p>
+      </div>
+
+      <button id="chatDisclaimerOk" style="
+        width:100%;padding:13px;
+        background:#111;color:#fff;
+        border:none;border-radius:9px;
+        font-size:14.5px;font-weight:600;
+        cursor:pointer;font-family:'Poppins',sans-serif;
+        letter-spacing:.01em;
+      ">I Understand, Proceed to Chat</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById('chatDisclaimerOk').addEventListener('click', async () => {
+    modal.remove();
+    // Fire and forget -don't block chat on this
+    apiRequest('/auth/user/chat-disclaimer-seen', 'POST').catch(() => {});
+    if (onProceed) onProceed();
+  });
+
+  // No backdrop click to close -user must actively click the button
 }
 
 function openLoginPopup(intent) {
@@ -253,7 +324,7 @@ function renderVendorStoreBtn(vendorId, vendorName, storeSlug) {
   if (!storeSlug) { el.innerHTML = ''; return; }
   el.innerHTML = `
     <a
-      href="/vendor/${storeSlug}"
+      href="/store/${storeSlug}"
       style="
         display:inline-flex;align-items:center;gap:7px;
         margin-top:10px;
