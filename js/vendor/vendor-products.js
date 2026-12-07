@@ -342,8 +342,8 @@ function renderProducts() {
 
   grid.innerHTML = allProducts.map(p => {
     const img = p.images?.[0]
-  ? `<div class="product-img" style="background-image:url('${p.images[0]}')"></div>`
-  : `<div class="product-img-placeholder"></div>`;
+      ? `<div class="product-img" style="background-image:url('${p.images[0]}')"></div>`
+      : `<div class="product-img-placeholder"></div>`;
 
     const interestText = (p.click_count || 0) > 0
       ? `${p.click_count} ${p.click_count === 1 ? 'person' : 'people'} viewed this`
@@ -426,10 +426,18 @@ async function toggleProductStatus(productId, newStatus) {
 }
 
 // ── Preview modal ─────────────────────────────────────────────
-function openPreviewModal(productId) {
+async function openPreviewModal(productId) {
   previewProductId = productId;
-  renderPreviewModal(productId);
   document.getElementById('previewModalOverlay').classList.add('open');
+  renderPreviewModal(productId);
+  const res = await apiRequest(`/auth/vendor/products/${productId}/images`, 'GET');
+  if (res.success && res.images.length > 1) {
+    const p = allProducts.find(x => x.id === productId);
+    if (p) {
+      p._fullImages = res.images;
+      renderPreviewModal(productId);
+    }
+  }
 }
 
 function closePreviewModal() {
@@ -443,7 +451,7 @@ function renderPreviewModal(productId) {
   const foot = document.getElementById('previewModalFoot');
   if (!p || !body || !foot) return;
 
-  const images = Array.isArray(p.images) ? p.images : [];
+  const images = Array.isArray(p._fullImages) ? p._fullImages : (Array.isArray(p.images) ? p.images : []);
   const isSell = p.listing_type === 'sell';
   const safeName = escProductText(p.name);
 
@@ -955,7 +963,9 @@ async function openEditModal(productId) {
   setCategoryValue(p.category || '', p.category || 'Select category');
   setTimeout(() => setSubcategoryValue(p.subcategory || '', p.subcategory || 'Select subcategory'), 50);
 
-  loadExistingImages(p.images);
+  apiRequest(`/auth/vendor/products/${productId}/images`, 'GET').then(res => {
+    loadExistingImages(res.success ? res.images : p.images);
+  });
   document.getElementById('productModalOverlay').classList.add('open');
 }
 
