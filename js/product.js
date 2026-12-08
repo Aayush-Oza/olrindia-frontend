@@ -155,7 +155,7 @@ function showChatDisclaimer(onProceed) {
 
       <p style="font-size:13.5px;color:#374151;line-height:1.75;margin:0 0 14px;font-family:'Inter',sans-serif;">
         OLR India is strictly a platform for connecting buyers and vendors.
-        <strong style="color:#111;">We are not a party to any transaction</strong> — financial or otherwise —
+        <strong style="color:#111;">We are not a party to any transaction</strong> - financial or otherwise -
         that takes place between you and the vendor.
       </p>
       <p style="font-size:13.5px;color:#374151;line-height:1.75;margin:0 0 20px;font-family:'Inter',sans-serif;">
@@ -212,7 +212,7 @@ async function startChat() {
     return;
   }
 
-  // 3. Disclaimer check (first time only — local flag prevents double-show)
+  // 3. Disclaimer check (first time only - local flag prevents double-show)
   if (!chatDisclaimerSeen && profileRes.success && !profileRes.user.chat_disclaimer_seen) {
     showChatDisclaimer(() => startChat());
     return;
