@@ -211,11 +211,12 @@ async function startChat() {
     return;
   }
 
+  // ── DISCLAIMER DISABLED — uncomment below 3 lines to enable chat disclaimer popup ──
   // 3. Disclaimer check (first time only - local flag prevents double-show)
-  if (!chatDisclaimerSeen && profileRes.success && !profileRes.user.chat_disclaimer_seen) {
-    showChatDisclaimer(() => startChat());
-    return;
-  }
+  //if (!chatDisclaimerSeen && profileRes.success && !profileRes.user.chat_disclaimer_seen) {
+    //showChatDisclaimer(() => startChat());
+    //return;
+  //}
 
   // 4. Open chat
   const account = getSessionAccount('user');
