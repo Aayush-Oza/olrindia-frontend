@@ -76,8 +76,8 @@ function renderCTA(loggedIn) {
 }
 
 let currentProduct = null;
-let currentVendor  = null;
-let isWished       = false;
+let currentVendor = null;
+let isWished = false;
 
 function toggleProductWish() {
   if (!isLoggedIn()) { window.location.href = '/user/login'; return; }
@@ -96,7 +96,7 @@ function goToLoginWithReturn(page) {
 }
 
 async function doToggleWish() {
-  const btn  = document.getElementById('pWishBtn');
+  const btn = document.getElementById('pWishBtn');
   const icon = document.getElementById('pWishIcon');
   if (isWished) {
     const res = await apiRequest(`/auth/user/wishlist/${currentProduct.id}`, 'DELETE');
@@ -167,8 +167,7 @@ function showChatDisclaimer(onProceed) {
 
       <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px 14px;margin-bottom:22px;">
         <p style="font-size:12.5px;color:#7f1d1d;margin:0;line-height:1.6;font-family:'Inter',sans-serif;">
-          ⚠ Do not transfer any money or share sensitive personal or financial information
-          before verifying the vendor independently.
+          ⚠ Do the financial transaction very carefully. OLR India is not responsible for any financial transactions between vendor and customer.
         </p>
       </div>
 
@@ -188,7 +187,7 @@ function showChatDisclaimer(onProceed) {
   document.getElementById('chatDisclaimerOk').addEventListener('click', async () => {
     modal.remove();
     chatDisclaimerSeen = true;
-    apiRequest('/auth/user/chat-disclaimer-seen', 'POST').catch(() => {});
+    apiRequest('/auth/user/chat-disclaimer-seen', 'POST').catch(() => { });
     if (onProceed) onProceed();
   });
 }
@@ -231,12 +230,12 @@ async function startChat() {
   if (!ok) return;
 
   const convId = await getOrCreateConversation({
-    userId:      account.id,
-    vendorId:    currentVendor.id,
-    productId:   currentProduct.id,
-    userName:    account.name,
-    userPhoto:   account.profile_photo || null,
-    vendorName:  currentVendor.name,
+    userId: account.id,
+    vendorId: currentVendor.id,
+    productId: currentProduct.id,
+    userName: account.name,
+    userPhoto: account.profile_photo || null,
+    vendorName: currentVendor.name,
     vendorPhoto: currentVendor.profile_photo || null,
     productName: currentProduct.name,
   });
@@ -251,13 +250,13 @@ async function startChat() {
 
 function openLoginPopup(intent) {
   const title = document.getElementById('loginPopupTitle');
-  const text  = document.getElementById('loginPopupText');
+  const text = document.getElementById('loginPopupText');
   if (intent === 'wishlist') {
     title.textContent = 'Login to save to wishlist';
-    text.textContent  = 'Create a free account or log in to save this product and find it later.';
+    text.textContent = 'Create a free account or log in to save this product and find it later.';
   } else {
     title.textContent = 'Login to chat with vendor';
-    text.textContent  = 'Create a free account or log in to contact this vendor and enquire about the product.';
+    text.textContent = 'Create a free account or log in to contact this vendor and enquire about the product.';
   }
   document.getElementById('loginOverlay').classList.add('open');
 }
@@ -268,10 +267,10 @@ document.getElementById('loginOverlay').addEventListener('click', function (e) {
 
 /* ── Share ───────────────────────────────────────────────── */
 function shareProduct() {
-  const url   = `${window.location.origin}/product/${getSlug()}`;
+  const url = `${window.location.origin}/product/${getSlug()}`;
   const title = document.getElementById('infoName').textContent || 'Check this on OLR India';
   if (navigator.share) {
-    navigator.share({ title, text: title, url }).catch(() => {});
+    navigator.share({ title, text: title, url }).catch(() => { });
     return;
   }
   navigator.clipboard.writeText(url).then(() => toastSuccess('Link copied!')).catch(() => {
@@ -286,7 +285,7 @@ function shareProduct() {
 /* ── Render listing type chip ────────────────────────────── */
 function renderListingChip(listingType) {
   const isRent = listingType !== 'sell';
-  const chip   = document.getElementById('listingTypeChip');
+  const chip = document.getElementById('listingTypeChip');
   if (!chip) return;
   chip.style.cssText = '';
   chip.innerHTML = isRent
@@ -315,12 +314,12 @@ function renderPricing(p) {
   let ph = '';
   if (p.listing_type === 'sell') {
     if (p.selling_price) ph += priceRow('Selling price', `₹${p.selling_price}`);
-    if (p.condition)     ph += priceRow('Condition', p.condition);
+    if (p.condition) ph += priceRow('Condition', p.condition);
   } else {
-    if (p.rent_per_hour)    ph += priceRow('Per hour',         `₹${p.rent_per_hour}`);
-    if (p.rent_per_km)      ph += priceRow('Per km',           `₹${p.rent_per_km}`);
-    if (p.rent_per_day)     ph += priceRow('Per day',          `₹${p.rent_per_day}`);
-    if (p.rent_per_month)   ph += priceRow('Per month',        `₹${p.rent_per_month}`);
+    if (p.rent_per_hour) ph += priceRow('Per hour', `₹${p.rent_per_hour}`);
+    if (p.rent_per_km) ph += priceRow('Per km', `₹${p.rent_per_km}`);
+    if (p.rent_per_day) ph += priceRow('Per day', `₹${p.rent_per_day}`);
+    if (p.rent_per_month) ph += priceRow('Per month', `₹${p.rent_per_month}`);
     if (p.security_deposit) ph += priceRow('Security deposit', `₹${p.security_deposit}`, true);
   }
   document.getElementById('priceRows').innerHTML = ph;
@@ -404,11 +403,11 @@ function buildRelatedCard(p, listingType) {
     priceHtml = p.selling_price
       ? `<div class="product-price">₹${p.selling_price}</div>` : '';
   } else {
-    const rentVal   = p.rent_per_day || p.rent_per_hour || p.rent_per_month || p.rent_per_km;
-    const rentLabel = p.rent_per_day   ? '/day'
-                    : p.rent_per_hour  ? '/hr'
-                    : p.rent_per_month ? '/mo'
-                    : p.rent_per_km    ? '/km' : '';
+    const rentVal = p.rent_per_day || p.rent_per_hour || p.rent_per_month || p.rent_per_km;
+    const rentLabel = p.rent_per_day ? '/day'
+      : p.rent_per_hour ? '/hr'
+        : p.rent_per_month ? '/mo'
+          : p.rent_per_km ? '/km' : '';
     priceHtml = rentVal
       ? `<div class="product-price">₹${rentVal}<span>${rentLabel}</span></div>` : '';
   }
@@ -455,20 +454,20 @@ async function loadProduct() {
     const p = res.product;
     const v = res.vendor;
     currentProduct = p;
-    currentVendor  = v;
+    currentVendor = v;
 
     const listingType = p.listing_type || 'rent';
 
     // ── Dynamic SEO ──
-    const productUrl  = `https://olrindia.com/product/${p.share_slug}`;
-    const cityText    = p.city || 'India';
+    const productUrl = `https://olrindia.com/product/${p.share_slug}`;
+    const cityText = p.city || 'India';
     const categoryText = p.category || 'Product';
-    const typeWord    = listingType === 'sell' ? 'Sale' : 'Rent';
+    const typeWord = listingType === 'sell' ? 'Sale' : 'Rent';
     const productTitle = `${p.name} for ${typeWord} in ${cityText} – OLR India`;
-    const productDesc  = p.description
+    const productDesc = p.description
       ? `${p.description.slice(0, 130)}… ${listingType === 'sell' ? 'Buy' : 'Rent'} ${p.name} in ${cityText} from a trusted local vendor on OLR India. No middleman.`
       : `${listingType === 'sell' ? 'Buy' : 'Rent'} ${p.name} in ${cityText} from a trusted local vendor on OLR India. ${categoryText} available - no middleman, direct chat.`;
-    const productImg  = (p.images && p.images[0]) ? p.images[0] : 'https://olrindia.com/assets/og-banner.jpg';
+    const productImg = (p.images && p.images[0]) ? p.images[0] : 'https://olrindia.com/assets/og-banner.jpg';
     const productKeywords = `${p.name} ${listingType === 'sell' ? 'for sale' : 'on rent'}, ${p.name} in ${cityText}, ${categoryText} ${cityText}, OLR India`;
 
     document.title = productTitle;
@@ -488,48 +487,48 @@ async function loadProduct() {
     // ── Schema ──
     const schemaOffers = listingType === 'sell'
       ? {
-          "@type": "Offer",
-          "priceCurrency": "INR",
-          "price": p.selling_price || 0,
-          "availability": "https://schema.org/InStock",
-          "itemCondition": p.condition === 'New'
-            ? "https://schema.org/NewCondition"
-            : "https://schema.org/UsedCondition",
-          "areaServed": { "@type": "City", "name": cityText },
-          "seller": {
-            "@type": "Organization",
-            "name": p.vendor_name || "OLR India Vendor",
-            "member": { "@id": "https://olrindia.com/#organization" }
-          }
+        "@type": "Offer",
+        "priceCurrency": "INR",
+        "price": p.selling_price || 0,
+        "availability": "https://schema.org/InStock",
+        "itemCondition": p.condition === 'New'
+          ? "https://schema.org/NewCondition"
+          : "https://schema.org/UsedCondition",
+        "areaServed": { "@type": "City", "name": cityText },
+        "seller": {
+          "@type": "Organization",
+          "name": p.vendor_name || "OLR India Vendor",
+          "member": { "@id": "https://olrindia.com/#organization" }
         }
+      }
       : {
-          "@type": "Offer",
-          "priceCurrency": "INR",
-          "price": p.rent_per_day || p.rent_per_hour || p.rent_per_month || 0,
-          "priceSpecification": [
-            p.rent_per_hour  && { "@type": "UnitPriceSpecification", "price": p.rent_per_hour,  "priceCurrency": "INR", "unitText": "per hour" },
-            p.rent_per_day   && { "@type": "UnitPriceSpecification", "price": p.rent_per_day,   "priceCurrency": "INR", "unitText": "per day"  },
-            p.rent_per_month && { "@type": "UnitPriceSpecification", "price": p.rent_per_month, "priceCurrency": "INR", "unitText": "per month" }
-          ].filter(Boolean),
-          "availability": "https://schema.org/InStock",
-          "areaServed": { "@type": "City", "name": cityText },
-          "seller": {
-            "@type": "Organization",
-            "name": p.vendor_name || "OLR India Vendor",
-            "member": { "@id": "https://olrindia.com/#organization" }
-          }
-        };
+        "@type": "Offer",
+        "priceCurrency": "INR",
+        "price": p.rent_per_day || p.rent_per_hour || p.rent_per_month || 0,
+        "priceSpecification": [
+          p.rent_per_hour && { "@type": "UnitPriceSpecification", "price": p.rent_per_hour, "priceCurrency": "INR", "unitText": "per hour" },
+          p.rent_per_day && { "@type": "UnitPriceSpecification", "price": p.rent_per_day, "priceCurrency": "INR", "unitText": "per day" },
+          p.rent_per_month && { "@type": "UnitPriceSpecification", "price": p.rent_per_month, "priceCurrency": "INR", "unitText": "per month" }
+        ].filter(Boolean),
+        "availability": "https://schema.org/InStock",
+        "areaServed": { "@type": "City", "name": cityText },
+        "seller": {
+          "@type": "Organization",
+          "name": p.vendor_name || "OLR India Vendor",
+          "member": { "@id": "https://olrindia.com/#organization" }
+        }
+      };
 
     document.getElementById('productSchema').textContent = JSON.stringify({
       "@context": "https://schema.org",
-      "@type":    "Product",
-      "name":        p.name,
+      "@type": "Product",
+      "name": p.name,
       "description": p.description || `${p.name} available for ${listingType === 'sell' ? 'sale' : 'rent'} in ${cityText} on OLR India`,
-      "image":    p.images || [],
-      "url":      productUrl,
+      "image": p.images || [],
+      "url": productUrl,
       "category": p.category || "Product",
-      "brand":    { "@type": "Brand", "name": "OLR India" },
-      "offers":   schemaOffers
+      "brand": { "@type": "Brand", "name": "OLR India" },
+      "offers": schemaOffers
     });
 
     // ── Gallery ──
@@ -591,22 +590,22 @@ async function loadProduct() {
 
     // ── View count ──
     const isVendorSession = !!sessionStorage.getItem('olr_vendor');
-    const sessionVendor   = JSON.parse(sessionStorage.getItem('olr_vendor') || 'null');
-    const isOwner         = sessionVendor?.id === currentVendor?.id;
-    const viewKey         = `olr_view_${p.id}`;
-    const lastViewed      = localStorage.getItem(viewKey);
-    const cooldown        = 24 * 60 * 60 * 1000;
+    const sessionVendor = JSON.parse(sessionStorage.getItem('olr_vendor') || 'null');
+    const isOwner = sessionVendor?.id === currentVendor?.id;
+    const viewKey = `olr_view_${p.id}`;
+    const lastViewed = localStorage.getItem(viewKey);
+    const cooldown = 24 * 60 * 60 * 1000;
 
     if (
       !isVendorSession &&
       !isOwner &&
       (!lastViewed || Date.now() - parseInt(lastViewed) > cooldown)
     ) {
-      apiRequest(`/auth/vendor/products/${p.id}/click`, 'POST').catch(() => {});
+      apiRequest(`/auth/vendor/products/${p.id}/click`, 'POST').catch(() => { });
       localStorage.setItem(viewKey, Date.now().toString());
     }
 
-    document.getElementById('pageLoader').style.display  = 'none';
+    document.getElementById('pageLoader').style.display = 'none';
     document.getElementById('pageContent').style.display = 'block';
 
     if (!isAdminView) loadRelatedProducts(p.category, listingType, p.id);
@@ -682,11 +681,11 @@ function openProfileCompleteModal(onSuccess) {
   });
 
   document.getElementById('pcSaveBtn').addEventListener('click', async () => {
-    const mobile  = document.getElementById('pcMobile').value.trim();
-    const city    = document.getElementById('pcCity').value.trim();
+    const mobile = document.getElementById('pcMobile').value.trim();
+    const city = document.getElementById('pcCity').value.trim();
     const pincode = document.getElementById('pcPincode').value.trim();
-    if (!mobile || !city)        { toastError('Please fill in mobile and city.'); return; }
-    if (mobile.length !== 10)    { toastError('Mobile must be 10 digits.'); return; }
+    if (!mobile || !city) { toastError('Please fill in mobile and city.'); return; }
+    if (mobile.length !== 10) { toastError('Mobile must be 10 digits.'); return; }
     const res = await apiRequest('/auth/user/profile', 'PUT', { mobile, city, pincode });
     if (res.success) {
       document.getElementById('profileCompleteModal').remove();
@@ -755,24 +754,24 @@ function renderAdminDetails(adminMeta) {
   document.getElementById('adminReviewedBadge').innerHTML = adminMeta.reviewed
     ? `<span class="admin-badge admin-badge-live">Viewed</span>`
     : `<span class="admin-badge admin-badge-flag">Unviewed</span>`;
-  document.getElementById('adminClicksValue').textContent        = adminMeta.clicks;
-  document.getElementById('adminCreatedValue').textContent       = adminMeta.created_at;
-  document.getElementById('adminVendorPlanValue').textContent    =
+  document.getElementById('adminClicksValue').textContent = adminMeta.clicks;
+  document.getElementById('adminCreatedValue').textContent = adminMeta.created_at;
+  document.getElementById('adminVendorPlanValue').textContent =
     adminMeta.vendor_plan.charAt(0).toUpperCase() + adminMeta.vendor_plan.slice(1);
   document.getElementById('adminVendorStatusBadge').innerHTML = adminMeta.vendor_active
     ? `<span class="admin-badge admin-badge-live">Active</span>`
     : `<span class="admin-badge admin-badge-suspended">Suspended</span>`;
   document.getElementById('adminVendorStrikesValue').textContent =
     adminMeta.vendor_strike_count > 0 ? `${adminMeta.vendor_strike_count} / 3` : 'None';
-  document.getElementById('adminVendorEmailValue').textContent   = adminMeta.vendor_email;
-  document.getElementById('adminVendorMobileValue').textContent  = adminMeta.vendor_mobile;
+  document.getElementById('adminVendorEmailValue').textContent = adminMeta.vendor_email;
+  document.getElementById('adminVendorMobileValue').textContent = adminMeta.vendor_mobile;
 }
 
 document.getElementById('adminRemoveCancel')?.addEventListener('click', closeAdminRemoveModal);
 
 document.getElementById('adminRemoveConfirm')?.addEventListener('click', async () => {
   const reason = document.getElementById('adminRemoveReasonInput').value.trim();
-  if (!reason)       { toastError('Please explain why this listing is being removed.'); return; }
+  if (!reason) { toastError('Please explain why this listing is being removed.'); return; }
   if (!currentProduct) return;
   const res = await apiRequest(`/auth/admin/products/${currentProduct.id}/remove`, 'POST', { reason });
   closeAdminRemoveModal();
@@ -800,9 +799,9 @@ document.getElementById('galleryMain').addEventListener('touchend', e => {
 
 /* ── Keyboard ────────────────────────────────────────────── */
 document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft')  showImage(current - 1);
+  if (e.key === 'ArrowLeft') showImage(current - 1);
   if (e.key === 'ArrowRight') showImage(current + 1);
-  if (e.key === 'Escape')     closeLoginPopup();
+  if (e.key === 'Escape') closeLoginPopup();
 });
 ['galleryMain', 'galleryThumbs'].forEach(id => {
   const el = document.getElementById(id);
