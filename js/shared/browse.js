@@ -1,12 +1,23 @@
 /* ============================================================
    OLR INDIA – BROWSE SHARED JS
-   Fixes in this version:
-   · Nominatim wildcard search (* suffix) → partial match works
-     e.g. "borival" now returns "Borivali East" etc.
-   · Deduplication of results by formatted label
-   · Better label formatting: suburb → city → state, skips blanks
-   · Coordinates cleared only when truly appropriate
-   · Minor: abort previous fetch on each new keystroke
+   Fixes in this version (on top of the previous Nominatim fixes):
+   · BUG FIX: category chip removal / "clear filters" now also
+     resets the custom category dropdown's visible label + active
+     state (previously only the hidden <select> was cleared, so
+     the filter sheet kept showing the old category visually).
+   · BUG FIX: manually editing the city text after picking a
+     dropdown suggestion no longer filters using the old,
+     stale lat/lng from the previously-picked suggestion.
+   · BUG FIX: the "close dropdown on outside click" listener was
+     being re-registered every time categories reloaded (tab
+     switch, page load, etc.), leaking duplicate listeners. Now
+     registered exactly once.
+   · BUG FIX: bsCurrentPage (used for infinite scroll) is now
+     reset to 1 whenever filters/category/search change, so
+     infinite scroll doesn't resume from a stale page number.
+   · BUG FIX: removing the price chip now also resets the price
+     hint text/error state, instead of leaving a stale error
+     message visible.
 ============================================================ */
 
 // ── Shared state ───────────────────────────────────────────────
@@ -41,6 +52,10 @@ let onLoadProducts    = null;
 let onWishBtn         = null;
 let onProductCardHTML = null;
 
+// Tracks whether the outside-click-closes-dropdown listener has
+// already been registered, so we never attach it twice.
+let _catDropdownOutsideClickBound = false;
+
 // ── Init ──────────────────────────────────────────────────────
 function browseSharedInit(pageCfg, callbacks) {
   cfg = pageCfg;
@@ -49,6 +64,19 @@ function browseSharedInit(pageCfg, callbacks) {
   onWishBtn         = callbacks.wishBtn     || null;
   onProductCardHTML = callbacks.productCardHTML;
   _bindFilterEvents();
+}
+
+// ── Reset the page counter used for infinite scroll ─────────────
+// Call this any time a fresh product list is about to be loaded
+// (filters changed, category entered, search typed, cleared, etc.)
+// so scrolling doesn't resume from a stale page index.
+function bsResetPagination() {
+  bsCurrentPage = 1;
+  bsHasMore     = false;
+  bsIsLoadingMore = false;
+  if (bsScrollObserver) { bsScrollObserver.disconnect(); bsScrollObserver = null; }
+  bsSentinel?.remove();
+  bsSentinel = null;
 }
 
 // ── Tab switching ─────────────────────────────────────────────
@@ -63,6 +91,7 @@ function bsSwitchTab(tab) {
   bsResetFilters(false);
   bsRenderActiveFilterChips();
   bsUpdateFilterBadge();
+  bsResetPagination();
   onLoadHomepage();
 }
 
@@ -70,16 +99,36 @@ function bsSwitchTab(tab) {
 function bsResetFilters(reload = true) {
   bsActiveFilters = { category:'', city:'', priceType:'', condition:'', priceMin:0, priceMax:Infinity };
   document.getElementById(cfg.filterCategoryId).value  = '';
+  bsResetCategoryDropdownUI();
   document.getElementById(cfg.filterCityId).value      = '';
   document.getElementById(cfg.filterConditionId).value = '';
   document.getElementById(cfg.filterPriceMinId).value  = '';
   document.getElementById(cfg.filterPriceMaxId).value  = '';
-  document.getElementById(cfg.filterPriceHintId).textContent = 'Enter a min or max to filter by price.';
-  document.getElementById(cfg.filterPriceHintId).classList.remove('error');
+  bsResetPriceHint();
   document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b => b.classList.remove('active'));
   bsUserLat = null;
   bsUserLng = null;
-  if (reload) onLoadHomepage();
+  if (reload) { bsResetPagination(); onLoadHomepage(); }
+}
+
+// ── Price hint reset helper ─────────────────────────────────────
+function bsResetPriceHint() {
+  const hint = document.getElementById(cfg.filterPriceHintId);
+  if (!hint) return;
+  hint.textContent = 'Enter a min or max to filter by price.';
+  hint.classList.remove('error');
+}
+
+// ── Reset the custom category dropdown's visible state ──────────
+// The custom dropdown (#filterCategoryDropdown / #filterCategoryLabel)
+// is a separate visual layer from the hidden <select> that actually
+// holds the filter value. Clearing the <select> alone leaves the
+// filter sheet showing the old category label — this keeps both in sync.
+function bsResetCategoryDropdownUI() {
+  const label = document.getElementById('filterCategoryLabel');
+  if (label) label.textContent = 'All categories';
+  document.querySelectorAll('#filterCategoryDropdown .filter-custom-select-option')
+    .forEach(o => o.classList.toggle('active', o.dataset.value === ''));
 }
 
 // ── Category dropdown ─────────────────────────────────────────
@@ -100,16 +149,32 @@ function bsPopulateCategoryDropdown(categories) {
   dropdown.innerHTML = `<div class="filter-custom-select-option active" data-value="">All categories</div>` +
     categories.map(c => `<div class="filter-custom-select-option" data-value="${c.name}">${c.name}</div>`).join('');
 
+  // Re-apply the currently active category selection's label/active
+  // state, in case this dropdown is being rebuilt (e.g. tab switch)
+  // while a category filter is already set.
+  if (bsActiveFilters.category) {
+    const match = dropdown.querySelector(
+      `.filter-custom-select-option[data-value="${CSS.escape(bsActiveFilters.category)}"]`
+    );
+    if (match) {
+      dropdown.querySelectorAll('.filter-custom-select-option').forEach(o => o.classList.remove('active'));
+      match.classList.add('active');
+      if (label) label.textContent = match.textContent;
+    }
+  }
+
   // toggle dropdown
-  document.getElementById('filterCategoryBtn').onclick = () => {
-    dropdown.classList.toggle('open');
-  };
+  if (btn) {
+    btn.onclick = () => {
+      dropdown.classList.toggle('open');
+    };
+  }
 
   // option click
   dropdown.querySelectorAll('.filter-custom-select-option').forEach(opt => {
     opt.addEventListener('click', () => {
       const val = opt.dataset.value;
-      label.textContent = opt.textContent;
+      if (label) label.textContent = opt.textContent;
       sel.value = val;
       dropdown.querySelectorAll('.filter-custom-select-option').forEach(o => o.classList.remove('active'));
       opt.classList.add('active');
@@ -117,12 +182,17 @@ function bsPopulateCategoryDropdown(categories) {
     });
   });
 
-  // close on outside click
-  document.addEventListener('click', e => {
-    if (!document.getElementById('filterCategoryWrap')?.contains(e.target)) {
-      dropdown.classList.remove('open');
-    }
-  });
+  // close on outside click — bind exactly once, not on every repopulate
+  if (!_catDropdownOutsideClickBound) {
+    document.addEventListener('click', e => {
+      const dd = document.getElementById('filterCategoryDropdown');
+      if (!dd) return;
+      if (!document.getElementById('filterCategoryWrap')?.contains(e.target)) {
+        dd.classList.remove('open');
+      }
+    });
+    _catDropdownOutsideClickBound = true;
+  }
 }
 
 // ── Skeleton card HTML ────────────────────────────────────────
@@ -154,6 +224,7 @@ function bsBuildParams(page, perPage) {
     if (bsActiveFilters.priceMin > 0)        params.set('price_min',  bsActiveFilters.priceMin);
     if (bsActiveFilters.priceMax < Infinity) params.set('price_max',  bsActiveFilters.priceMax);
   } else {
+    // "all" tab — price range now also enforced server-side (see public.py)
     if (bsActiveFilters.priceMin > 0)        params.set('price_min',  bsActiveFilters.priceMin);
     if (bsActiveFilters.priceMax < Infinity) params.set('price_max',  bsActiveFilters.priceMax);
   }
@@ -264,6 +335,7 @@ function bsClearAllFilters() {
   bsResetFilters(false);
   bsRenderActiveFilterChips();
   bsUpdateFilterBadge();
+  bsResetPagination();
   onLoadHomepage();
 }
 
@@ -297,7 +369,11 @@ function bsRenderActiveFilterChips() {
 }
 
 function bsRemoveFilter(key) {
-  if (key === 'category')  { bsActiveFilters.category  = ''; document.getElementById(cfg.filterCategoryId).value  = ''; }
+  if (key === 'category') {
+    bsActiveFilters.category  = '';
+    document.getElementById(cfg.filterCategoryId).value  = '';
+    bsResetCategoryDropdownUI();
+  }
   if (key === 'city')      {
     bsActiveFilters.city = '';
     document.getElementById(cfg.filterCityId).value = '';
@@ -306,9 +382,16 @@ function bsRemoveFilter(key) {
   }
   if (key === 'priceType') { bsActiveFilters.priceType = ''; document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b => b.classList.remove('active')); }
   if (key === 'condition') { bsActiveFilters.condition = ''; document.getElementById(cfg.filterConditionId).value = ''; }
-  if (key === 'price')     { bsActiveFilters.priceMin = 0; bsActiveFilters.priceMax = Infinity; document.getElementById(cfg.filterPriceMinId).value = ''; document.getElementById(cfg.filterPriceMaxId).value = ''; }
+  if (key === 'price')     {
+    bsActiveFilters.priceMin = 0;
+    bsActiveFilters.priceMax = Infinity;
+    document.getElementById(cfg.filterPriceMinId).value = '';
+    document.getElementById(cfg.filterPriceMaxId).value = '';
+    bsResetPriceHint();
+  }
   bsRenderActiveFilterChips();
   bsUpdateFilterBadge();
+  bsResetPagination();
   const hasAny = bsActiveFilters.category || bsActiveFilters.city || bsActiveFilters.priceType ||
     bsActiveFilters.condition || bsActiveFilters.priceMin > 0 || bsActiveFilters.priceMax < Infinity ||
     document.getElementById(cfg.searchId).value.trim();
@@ -324,6 +407,7 @@ function bsApplyFilters() {
   document.getElementById(cfg.productsTitleId).textContent =
     bsActiveFilters.category ||
     (document.getElementById(cfg.searchId).value.trim() ? 'Search Results' : 'All Products');
+  bsResetPagination();
   onLoadProducts(true);
 }
 
@@ -338,6 +422,7 @@ function bsEnterCategory(cat) {
   document.getElementById(cfg.productsTitleId).textContent = cat;
   bsRenderActiveFilterChips();
   bsUpdateFilterBadge();
+  bsResetPagination();
   onLoadProducts(true);
 }
 
@@ -486,16 +571,6 @@ function bsRenderHomeProdGrid(homeProdGrid, products) {
 
 // ══════════════════════════════════════════════════════════════
 //  CITY AUTOCOMPLETE  (Nominatim – area-level, India only)
-//
-//  KEY FIXES vs previous version:
-//  1. Wildcard suffix (*) appended to every query so partial input
-//     like "borival" matches "Borivali East", "Borivali West" etc.
-//  2. Results deduplicated by formatted label - no more duplicate
-//     "R/C Ward, Maharashtra" entries.
-//  3. Label builder is more defensive - skips blank parts and
-//     avoids repeating the same segment twice in a row.
-//  4. Abort controller is reset properly on every new keystroke
-//     so stale responses never overwrite fresh ones.
 // ══════════════════════════════════════════════════════════════
 
 let _acDebounceTimer        = null;
@@ -640,14 +715,7 @@ function _acRenderItems(items, input) {
 
 /**
  * Fetch suggestions from Nominatim.
- *
- * FIX: Append '*' wildcard so partial input (e.g. "borival") matches
- * "Borivali", "Borivali East", "Borivali West", etc.
- * Nominatim supports wildcard search via the structured search endpoint
- * when the query ends with '*'.
- *
- * FIX: Deduplicate results by formatted label before rendering so the
- * user never sees two identical entries like "R/C Ward, Maharashtra".
+ * Wildcard suffix + dedup by formatted label, as before.
  */
 async function _acFetch(query, input) {
   // Cancel any previous in-flight request
@@ -696,6 +764,14 @@ function _initCityAutocomplete() {
       _acSelectedFromDropdown = false;
       return;
     }
+
+    // BUG FIX: typing manually after a dropdown pick (or GPS fill)
+    // must invalidate the previously stored coordinates — otherwise
+    // "Apply" would filter by the old place's lat/lng while showing
+    // whatever text the user just typed.
+    bsUserLat = null;
+    bsUserLng = null;
+
     clearTimeout(_acDebounceTimer);
     const q = input.value.trim();
     if (q.length < 2) { _destroyCityAutocomplete(); return; }
@@ -796,9 +872,14 @@ function _bindFilterEvents() {
 
         const label = parts.join(', ');
         if (label) {
+          // Mark as "from dropdown" so the input's own 'input' listener
+          // doesn't immediately null out the coordinates we just set.
+          _acSelectedFromDropdown = true;
           document.getElementById(cfg.filterCityId).value = label;
         } else {
           toastError("Couldn't determine your area.");
+          bsUserLat = null;
+          bsUserLng = null;
         }
       } catch {
         toastError('Location lookup failed.');
@@ -827,8 +908,7 @@ function _bindFilterEvents() {
 
     bsActiveFilters.priceMin = parseFloat(document.getElementById(cfg.filterPriceMinId).value) || 0;
     bsActiveFilters.priceMax = parseFloat(document.getElementById(cfg.filterPriceMaxId).value) || Infinity;
-    document.getElementById(cfg.filterPriceHintId).textContent = 'Enter a min or max to filter by price.';
-    document.getElementById(cfg.filterPriceHintId).classList.remove('error');
+    bsResetPriceHint();
     if (bsActiveTab === 'rent') {
       bsActiveFilters.priceType = selectedType;
       bsActiveFilters.condition = '';
@@ -847,6 +927,7 @@ function _bindFilterEvents() {
     bsCloseFilterSheet();
     bsRenderActiveFilterChips();
     bsUpdateFilterBadge();
+    bsResetPagination();
     onLoadHomepage();
   });
 
