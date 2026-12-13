@@ -677,7 +677,7 @@ select.input {
 /* Responsive shared nav + profile */
 @media (max-width: 768px) {
   .nav-lang-wrap { display: flex; align-items: center; margin-left: auto; }
-  .nav-hamburger { display: flex; margin-left: 4px; }
+  .nav-hamburger { display: flex; margin-left: auto; }
   .nav-mobile-menu.open { display: flex; }
   .nav-lang-select-btn { display: none; }
 }
