@@ -674,10 +674,10 @@ select.input {
 .profile-save-row { margin-top: 24px; display: flex; justify-content: flex-end; }
 .profile-save-row .btn { width: auto; padding: 11px 28px; }
 
-/* Responsive shared nav + profile */
 @media (max-width: 768px) {
   .nav-lang-wrap { display: flex; align-items: center; margin-left: auto; }
   .nav-hamburger { display: flex; margin-left: auto; }
+  .nav-lang-wrap ~ .nav-hamburger { margin-left: 4px; }
   .nav-mobile-menu.open { display: flex; }
   .nav-lang-select-btn { display: none; }
 }
