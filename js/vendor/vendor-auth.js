@@ -215,7 +215,12 @@ function initVendorSignupForm() {
 
     if (res.success) {
       sessionStorage.removeItem("olr_vendor_google_prefill");
-      showPostSignupMessage(form, res.message);
+      if (isGoogleSignup) {
+        toastSuccess(res.message || "Account created! Redirecting to login…");
+        setTimeout(() => { window.location.href = "/vendor/login"; }, 1000);
+      } else {
+        showPostSignupMessage(form, res.message);
+      }
     } else {
       routeServerError(res.message, form);
     }
@@ -315,19 +320,14 @@ function initVendorResetForm() {
     if (hasError) return;
 
     setButtonLoading(submitBtn, true);
-    const res = await apiRequest("/auth/vendor/register", "POST", data);
+    const res = await apiRequest("/auth/vendor/reset-password", "POST", { token, new_password, confirm_password });
     setButtonLoading(submitBtn, false);
 
     if (res.success) {
-      sessionStorage.removeItem("olr_vendor_google_prefill");
-      if (isGoogleSignup) {
-        toastSuccess(res.message || "Account created! Redirecting to login…");
-        setTimeout(() => { window.location.href = "/vendor/login"; }, 1000);
-      } else {
-        showPostSignupMessage(form, res.message);
-      }
+      toastSuccess(res.message);
+      setTimeout(() => { window.location.href = "/vendor/login"; }, 1200);
     } else {
-      routeServerError(res.message, form);
+      toastError(res.message);
     }
   });
 }
