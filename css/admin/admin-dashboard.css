@@ -696,7 +696,8 @@ body.sheet-open {
   color: var(--c-ink);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin: 8px 0 20px;
+  margin: 0px 0 10px;
+  padding: 0 10px; 
 }
 
 @media (max-width: 768px) {
