@@ -297,8 +297,6 @@ function bsAttachSentinel() {
   const grid = document.getElementById('bsHomeProdGrid') || document.getElementById(cfg.productGridId);
   if (!bsHasMore) {
     if (bsTotalProducts > 20)
-      grid.insertAdjacentHTML('beforeend',
-        `<div class="bs-scroll-end-msg" style="grid-column:1/-1;text-align:center;padding:18px;font-size:13px;color:var(--c-ink-faint);">✓ All ${bsTotalProducts} products loaded</div>`);
     return;
   }
   grid.insertAdjacentHTML('beforeend', `<div id="bsScrollSentinel" style="grid-column:1/-1;height:40px;"></div>`);
