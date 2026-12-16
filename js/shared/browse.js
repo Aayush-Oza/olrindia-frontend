@@ -24,19 +24,19 @@
 let bsActiveTab = 'all';
 
 let bsActiveFilters = {
-  category:  '',
-  city:      '',
+  category: '',
+  city: '',
   priceType: '',
   condition: '',
-  priceMin:  0,
-  priceMax:  Infinity,
+  priceMin: 0,
+  priceMax: Infinity,
 };
 
-let bsCurrentPage    = 1;
-let bsTotalProducts  = 0;
-let bsHasMore        = false;
-let bsIsLoadingMore  = false;
-let bsSentinel       = null;
+let bsCurrentPage = 1;
+let bsTotalProducts = 0;
+let bsHasMore = false;
+let bsIsLoadingMore = false;
+let bsSentinel = null;
 let bsScrollObserver = null;
 
 // ── User location (GPS or picked from autocomplete) ────────────
@@ -47,9 +47,9 @@ let bsUserLng = null;
 let cfg = {};
 
 // Callbacks page-specific file must provide
-let onLoadHomepage    = null;
-let onLoadProducts    = null;
-let onWishBtn         = null;
+let onLoadHomepage = null;
+let onLoadProducts = null;
+let onWishBtn = null;
 let onProductCardHTML = null;
 
 // Tracks whether the outside-click-closes-dropdown listener has
@@ -59,9 +59,9 @@ let _catDropdownOutsideClickBound = false;
 // ── Init ──────────────────────────────────────────────────────
 function browseSharedInit(pageCfg, callbacks) {
   cfg = pageCfg;
-  onLoadHomepage    = callbacks.loadHomepage;
-  onLoadProducts    = callbacks.loadProducts;
-  onWishBtn         = callbacks.wishBtn     || null;
+  onLoadHomepage = callbacks.loadHomepage;
+  onLoadProducts = callbacks.loadProducts;
+  onWishBtn = callbacks.wishBtn || null;
   onProductCardHTML = callbacks.productCardHTML;
   _bindFilterEvents();
 }
@@ -72,7 +72,7 @@ function browseSharedInit(pageCfg, callbacks) {
 // so scrolling doesn't resume from a stale page index.
 function bsResetPagination() {
   bsCurrentPage = 1;
-  bsHasMore     = false;
+  bsHasMore = false;
   bsIsLoadingMore = false;
   if (bsScrollObserver) { bsScrollObserver.disconnect(); bsScrollObserver = null; }
   bsSentinel?.remove();
@@ -87,7 +87,7 @@ function bsSwitchTab(tab) {
   document.getElementById(cfg.tabRentId).classList.toggle('active', tab === 'rent');
   document.getElementById(cfg.tabBuyId).classList.toggle('active', tab === 'sell');
   document.getElementById(cfg.filterGroupPriceTypeId).style.display = tab === 'rent' ? '' : 'none';
-  document.getElementById(cfg.filterGroupConditionId).style.display  = tab === 'sell' ? '' : 'none';
+  document.getElementById(cfg.filterGroupConditionId).style.display = tab === 'sell' ? '' : 'none';
   bsResetFilters(false);
   bsRenderActiveFilterChips();
   bsUpdateFilterBadge();
@@ -97,13 +97,13 @@ function bsSwitchTab(tab) {
 
 // ── Filter reset ──────────────────────────────────────────────
 function bsResetFilters(reload = true) {
-  bsActiveFilters = { category:'', city:'', priceType:'', condition:'', priceMin:0, priceMax:Infinity };
-  document.getElementById(cfg.filterCategoryId).value  = '';
+  bsActiveFilters = { category: '', city: '', priceType: '', condition: '', priceMin: 0, priceMax: Infinity };
+  document.getElementById(cfg.filterCategoryId).value = '';
   bsResetCategoryDropdownUI();
-  document.getElementById(cfg.filterCityId).value      = '';
+  document.getElementById(cfg.filterCityId).value = '';
   document.getElementById(cfg.filterConditionId).value = '';
-  document.getElementById(cfg.filterPriceMinId).value  = '';
-  document.getElementById(cfg.filterPriceMaxId).value  = '';
+  document.getElementById(cfg.filterPriceMinId).value = '';
+  document.getElementById(cfg.filterPriceMaxId).value = '';
   bsResetPriceHint();
   document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b => b.classList.remove('active'));
   bsUserLat = null;
@@ -214,19 +214,19 @@ function bsBuildParams(page, perPage) {
   const params = new URLSearchParams({ page, per_page: perPage });
   if (bsActiveTab !== 'all') params.set('listing_type', bsActiveTab);
   if (bsActiveFilters.category) params.set('category', bsActiveFilters.category);
-  if (bsActiveFilters.city)     params.set('city',     bsActiveFilters.city);
+  if (bsActiveFilters.city) params.set('city', bsActiveFilters.city);
   if (bsActiveTab === 'rent') {
-    if (bsActiveFilters.priceType)           params.set('price_type', bsActiveFilters.priceType);
-    if (bsActiveFilters.priceMin > 0)        params.set('price_min',  bsActiveFilters.priceMin);
-    if (bsActiveFilters.priceMax < Infinity) params.set('price_max',  bsActiveFilters.priceMax);
+    if (bsActiveFilters.priceType) params.set('price_type', bsActiveFilters.priceType);
+    if (bsActiveFilters.priceMin > 0) params.set('price_min', bsActiveFilters.priceMin);
+    if (bsActiveFilters.priceMax < Infinity) params.set('price_max', bsActiveFilters.priceMax);
   } else if (bsActiveTab === 'sell') {
-    if (bsActiveFilters.condition)           params.set('condition',  bsActiveFilters.condition);
-    if (bsActiveFilters.priceMin > 0)        params.set('price_min',  bsActiveFilters.priceMin);
-    if (bsActiveFilters.priceMax < Infinity) params.set('price_max',  bsActiveFilters.priceMax);
+    if (bsActiveFilters.condition) params.set('condition', bsActiveFilters.condition);
+    if (bsActiveFilters.priceMin > 0) params.set('price_min', bsActiveFilters.priceMin);
+    if (bsActiveFilters.priceMax < Infinity) params.set('price_max', bsActiveFilters.priceMax);
   } else {
     // "all" tab — price range now also enforced server-side (see public.py)
-    if (bsActiveFilters.priceMin > 0)        params.set('price_min',  bsActiveFilters.priceMin);
-    if (bsActiveFilters.priceMax < Infinity) params.set('price_max',  bsActiveFilters.priceMax);
+    if (bsActiveFilters.priceMin > 0) params.set('price_min', bsActiveFilters.priceMin);
+    if (bsActiveFilters.priceMax < Infinity) params.set('price_max', bsActiveFilters.priceMax);
   }
   if (q) params.set('search', q);
   if (bsUserLat !== null && bsUserLng !== null) {
@@ -238,7 +238,7 @@ function bsBuildParams(page, perPage) {
 
 // ── Render products ───────────────────────────────────────────
 function bsRenderProducts(products) {
-  const grid    = document.getElementById(cfg.productGridId);
+  const grid = document.getElementById(cfg.productGridId);
   const countEl = document.getElementById(cfg.productsCountId);
   if (products.length === 0) {
     countEl.textContent = '';
@@ -275,7 +275,7 @@ async function bsAppendNextBatch() {
     const res = await apiRequest(`/products/public?${bsBuildParams(bsCurrentPage, 20)}`, 'GET');
     skeletonWrapper.remove();
     if (res.success) {
-      bsHasMore       = res.has_more;
+      bsHasMore = res.has_more;
       bsTotalProducts = res.total;
       res.products.forEach(p => grid.insertAdjacentHTML('beforeend', onProductCardHTML(p)));
       setTimeout(() => window.retranslateDynamic?.(), 600);
@@ -297,7 +297,7 @@ function bsAttachSentinel() {
   const grid = document.getElementById('bsHomeProdGrid') || document.getElementById(cfg.productGridId);
   if (!bsHasMore) {
     if (bsTotalProducts > 20)
-    return;
+      return;
   }
   grid.insertAdjacentHTML('beforeend', `<div id="bsScrollSentinel" style="grid-column:1/-1;height:40px;"></div>`);
   bsSentinel = document.getElementById('bsScrollSentinel');
@@ -340,23 +340,23 @@ function bsClearAllFilters() {
 // ── Filter badge ──────────────────────────────────────────────
 function bsUpdateFilterBadge() {
   let count = 0;
-  if (bsActiveFilters.category)  count++;
-  if (bsActiveFilters.city)      count++;
+  if (bsActiveFilters.category) count++;
+  if (bsActiveFilters.city) count++;
   if (bsActiveFilters.priceType) count++;
   if (bsActiveFilters.condition) count++;
   if (bsActiveFilters.priceMin > 0 || bsActiveFilters.priceMax < Infinity) count++;
   const badge = document.getElementById(cfg.filterCountBadgeId);
   badge.style.display = count ? 'inline-flex' : 'none';
-  badge.textContent   = count;
+  badge.textContent = count;
   document.getElementById(cfg.filterBtnId).classList.toggle('has-filters', count > 0);
 }
 
 // ── Filter chips ──────────────────────────────────────────────
 function bsRenderActiveFilterChips() {
-  const el    = document.getElementById(cfg.activeFiltersId);
+  const el = document.getElementById(cfg.activeFiltersId);
   const chips = [];
-  if (bsActiveFilters.category)  chips.push({ label: bsActiveFilters.category, key: 'category' });
-  if (bsActiveFilters.city)      chips.push({ label: `📍 ${bsActiveFilters.city}`, key: 'city' });
+  if (bsActiveFilters.category) chips.push({ label: bsActiveFilters.category, key: 'category' });
+  if (bsActiveFilters.city) chips.push({ label: `📍 ${bsActiveFilters.city}`, key: 'city' });
   if (bsActiveFilters.priceType) chips.push({ label: `⏱ ${bsActiveFilters.priceType}`, key: 'priceType' });
   if (bsActiveFilters.condition) chips.push({ label: `🏷 ${bsConditionLabel(bsActiveFilters.condition)}`, key: 'condition' });
   if (bsActiveFilters.priceMin > 0 || bsActiveFilters.priceMax < Infinity)
@@ -368,11 +368,11 @@ function bsRenderActiveFilterChips() {
 
 function bsRemoveFilter(key) {
   if (key === 'category') {
-    bsActiveFilters.category  = '';
-    document.getElementById(cfg.filterCategoryId).value  = '';
+    bsActiveFilters.category = '';
+    document.getElementById(cfg.filterCategoryId).value = '';
     bsResetCategoryDropdownUI();
   }
-  if (key === 'city')      {
+  if (key === 'city') {
     bsActiveFilters.city = '';
     document.getElementById(cfg.filterCityId).value = '';
     bsUserLat = null;
@@ -380,7 +380,7 @@ function bsRemoveFilter(key) {
   }
   if (key === 'priceType') { bsActiveFilters.priceType = ''; document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b => b.classList.remove('active')); }
   if (key === 'condition') { bsActiveFilters.condition = ''; document.getElementById(cfg.filterConditionId).value = ''; }
-  if (key === 'price')     {
+  if (key === 'price') {
     bsActiveFilters.priceMin = 0;
     bsActiveFilters.priceMax = Infinity;
     document.getElementById(cfg.filterPriceMinId).value = '';
@@ -440,12 +440,12 @@ function bsCloseFilterSheet() {
 
 // ── Homepage shell ────────────────────────────────────────────
 function bsRenderHomepageShell(skeletonCount = 8) {
-  const grid    = document.getElementById(cfg.productGridId);
+  const grid = document.getElementById(cfg.productGridId);
   const countEl = document.getElementById(cfg.productsCountId);
   countEl.textContent = '';
   document.getElementById(cfg.productsTitleId).textContent =
     bsActiveTab === 'rent' ? 'Browse & Rent' :
-    bsActiveTab === 'sell' ? 'Browse & Buy'  : 'All Products';
+      bsActiveTab === 'sell' ? 'Browse & Buy' : 'All Products';
   grid.style.display = 'none';
 
   let homeSection = document.getElementById('bsHomeSection');
@@ -471,7 +471,7 @@ function bsRenderHomepageShell(skeletonCount = 8) {
 
   return {
     homeSection,
-    catGrid:      document.getElementById('bsCatCardGrid'),
+    catGrid: document.getElementById('bsCatCardGrid'),
     homeProdGrid: document.getElementById('bsHomeProdGrid'),
   };
 }
@@ -491,19 +491,32 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
   bsPopulateCategoryDropdown(categories);
 
   const DESKTOP_VISIBLE = 16;
-  const MOBILE_VISIBLE  = 8;
+  const MOBILE_VISIBLE = 8;
   const isMobile = window.innerWidth < 768;
   const visibleCount = isMobile ? MOBILE_VISIBLE : DESKTOP_VISIBLE;
 
   const visible = categories.slice(0, visibleCount);
-  const hidden  = categories.slice(visibleCount);
+  const hidden = categories.slice(visibleCount);
+
+  const CAT_COLORS = {
+    'Construction Equipment': '#E9E3F7',
+    'Furniture & Home Appliances': '#F6E3F2',
+    'Photography & Content Creator Gear': '#DFF3E8',
+    'Events & Weddings': '#FCEADB',
+    'Fashion & Designer Wear': '#E9E3F7',
+    'Agricultural Equipment': '#F6E3F2',
+    'Passenger Vehicles': '#DFF3E8',
+    'Bikes & Scooters': '#E9E3F7',
+  };
+  const DEFAULT_CAT_COLOR = '#F0F0F0';
 
   function catCardHTML(cat) {
     const iconUrl = `https://api.iconify.design/${cat.icon.replace(':', '/')}.svg?height=56`;
+    const bg = CAT_COLORS[cat.name] || DEFAULT_CAT_COLOR;
     return `
       <div class="cat-card" onclick="${onCatClick}('${cat.name.replace(/'/g, "\\'")}')">
-        <div class="cat-card-icon-wrap">
-          <img src="${iconUrl}" alt="${cat.name}" width="56" height="56" loading="lazy">
+        <div class="cat-card-icon-wrap" style="background:${bg};">
+          <img src="${iconUrl}" alt="${cat.name}" width="44" height="44" loading="lazy">
         </div>
         <div class="cat-card-name">${cat.name}</div>
       </div>`;
@@ -533,7 +546,7 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
     const hiddenHTML = hidden.map(catCardHTML).join('');
     let hiddenNodes = [];
 
-    document.getElementById('bsCatShowMore').addEventListener('click', function() {
+    document.getElementById('bsCatShowMore').addEventListener('click', function () {
       if (!expanded) {
         const tempDiv = document.createElement('div');
         tempDiv.style.cssText = 'display:contents';
@@ -571,9 +584,9 @@ function bsRenderHomeProdGrid(homeProdGrid, products) {
 //  CITY AUTOCOMPLETE  (Nominatim – area-level, India only)
 // ══════════════════════════════════════════════════════════════
 
-let _acDebounceTimer        = null;
-let _acDropdown             = null;
-let _acAbortCtrl            = null;
+let _acDebounceTimer = null;
+let _acDropdown = null;
+let _acAbortCtrl = null;
 let _acSelectedFromDropdown = false;
 
 const _NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
@@ -586,9 +599,9 @@ const _NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 function _formatNominatimLabel(item) {
   const a = item.address || {};
 
-  const area  = a.suburb || a.neighbourhood || a.quarter || a.residential || a.hamlet || '';
-  const city  = a.city   || a.town  || a.village || a.county || '';
-  const state = a.state  || '';
+  const area = a.suburb || a.neighbourhood || a.quarter || a.residential || a.hamlet || '';
+  const city = a.city || a.town || a.village || a.county || '';
+  const state = a.state || '';
 
   // Build parts, skipping blanks and consecutive duplicates
   const raw = [area, city, state];
@@ -697,8 +710,8 @@ function _acRenderItems(items, input) {
   _acDropdown.querySelectorAll('.bs-ac-item').forEach(el => {
     el.addEventListener('mousedown', e => {
       e.preventDefault();
-      const lat   = parseFloat(el.dataset.lat);
-      const lng   = parseFloat(el.dataset.lng);
+      const lat = parseFloat(el.dataset.lat);
+      const lng = parseFloat(el.dataset.lng);
       const label = el.dataset.label;
 
       _acSelectedFromDropdown = true;
@@ -727,14 +740,14 @@ async function _acFetch(query, input) {
     const wildcardQuery = query.trim().endsWith('*') ? query.trim() : `${query.trim()}*`;
 
     const url = `${_NOMINATIM_URL}?q=${encodeURIComponent(wildcardQuery)}&countrycodes=in&addressdetails=1&limit=8&format=json&accept-language=en`;
-    const res  = await fetch(url, {
+    const res = await fetch(url, {
       signal: _acAbortCtrl.signal,
       headers: { 'Accept-Language': 'en' },
     });
     const data = await res.json();
 
     // Deduplicate by formatted label
-    const seen    = new Set();
+    const seen = new Set();
     const deduped = data.filter(item => {
       const label = _formatNominatimLabel(item);
       if (seen.has(label)) return false;
@@ -790,7 +803,7 @@ function _initCityAutocomplete() {
 
   input.addEventListener('keydown', e => {
     if (!_acDropdown) return;
-    const items   = _acDropdown.querySelectorAll('.bs-ac-item');
+    const items = _acDropdown.querySelectorAll('.bs-ac-item');
     const focused = _acDropdown.querySelector('.bs-ac-item.focused');
     let idx = focused ? parseInt(focused.dataset.idx) : -1;
 
@@ -806,8 +819,8 @@ function _initCityAutocomplete() {
       items[idx]?.classList.add('focused');
     } else if (e.key === 'Enter' && focused) {
       e.preventDefault();
-      const lat   = parseFloat(focused.dataset.lat);
-      const lng   = parseFloat(focused.dataset.lng);
+      const lat = parseFloat(focused.dataset.lat);
+      const lng = parseFloat(focused.dataset.lng);
       const label = focused.dataset.label;
       _acSelectedFromDropdown = true;
       input.value = label;
@@ -849,18 +862,18 @@ function _bindFilterEvents() {
       bsUserLng = longitude;
 
       try {
-        const res  = await fetch(
+        const res = await fetch(
           `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1&accept-language=en`,
           { headers: { 'Accept-Language': 'en' } }
         );
         const data = await res.json();
-        const a    = data.address || {};
+        const a = data.address || {};
 
-        const area  = a.suburb || a.neighbourhood || a.quarter || a.residential || '';
-        const city  = a.city   || a.town  || a.village || '';
-        const state = a.state  || '';
+        const area = a.suburb || a.neighbourhood || a.quarter || a.residential || '';
+        const city = a.city || a.town || a.village || '';
+        const state = a.state || '';
 
-        const raw   = [area, city, state];
+        const raw = [area, city, state];
         const parts = [];
         for (const seg of raw) {
           if (!seg) continue;
@@ -896,7 +909,7 @@ function _bindFilterEvents() {
   document.getElementById(cfg.filterApplyBtnId)?.addEventListener('click', () => {
     const selectedType = document.querySelector(`${cfg.priceTypeBtnSelector}.active`)?.dataset.type || '';
     bsActiveFilters.category = document.getElementById(cfg.filterCategoryId).value;
-    bsActiveFilters.city     = document.getElementById(cfg.filterCityId).value.trim();
+    bsActiveFilters.city = document.getElementById(cfg.filterCityId).value.trim();
 
     // Clear coords if city was cleared manually
     if (!bsActiveFilters.city) {

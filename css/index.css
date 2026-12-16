@@ -1099,13 +1099,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   cursor: pointer;
-  padding: 14px 8px 12px;
+  padding: 0;
   border-radius: 12px;
   text-align: center;
-  border: 1px solid var(--c-border-soft);
-  background: #fff;
+  border: none;
+  background: transparent;
   position: static;
   overflow: visible;
   aspect-ratio: unset;
@@ -1113,24 +1113,29 @@
 }
 
 .cat-card:hover {
-  border-color: #f7931e;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
   transform: translateY(-2px);
 }
 
 .cat-card-icon-wrap {
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  aspect-ratio: 1/1;
+  max-width: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 8px;
+  border-radius: 16px;
+  transition: filter 0.18s ease;
 }
 
 .cat-card-icon-wrap img {
   width: 44px;
   height: 44px;
   object-fit: contain;
+}
+
+.cat-card:hover .cat-card-icon-wrap {
+  filter: brightness(0.96);
 }
 
 .cat-card-img {
