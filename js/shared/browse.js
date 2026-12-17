@@ -18,6 +18,12 @@
    · BUG FIX: removing the price chip now also resets the price
      hint text/error state, instead of leaving a stale error
      message visible.
+   · CHANGE: category card colors are no longer tied to specific
+     category names (CAT_COLORS dict). They're now picked from a
+     fixed palette based on the card's position in the grid, so
+     any category (including ones not explicitly listed before)
+     gets a color, and nothing needs to be kept in sync with the
+     category list.
 ============================================================ */
 
 // ── Shared state ───────────────────────────────────────────────
@@ -498,21 +504,19 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
   const visible = categories.slice(0, visibleCount);
   const hidden = categories.slice(visibleCount);
 
-  const CAT_COLORS = {
-    'Construction Equipment': '#E9E3F7',
-    'Furniture & Home Appliances': '#F6E3F2',
-    'Photography & Content Creator Gear': '#DFF3E8',
-    'Events & Weddings': '#FCEADB',
-    'Fashion & Designer Wear': '#E9E3F7',
-    'Agricultural Equipment': '#F6E3F2',
-    'Passenger Vehicles': '#DFF3E8',
-    'Bikes & Scooters': '#E9E3F7',
-  };
-  const DEFAULT_CAT_COLOR = '#F0F0F0';
+  // Colors are no longer tied to specific category names. Instead,
+  // each card gets a color from this palette based on its position
+  // in the full category list (index % palette.length) — so whatever
+  // categories happen to have live products, the colors just cycle
+  // through in order. Nothing to keep in sync when categories change.
+  const CAT_COLOR_PALETTE = [
+    '#E9E3F7', '#F6E3F2', '#DFF3E8', '#FCEADB',
+    '#F0F0F0', '#E3F0F6', '#F7E9E3', '#EAF4D9',
+  ];
 
-  function catCardHTML(cat) {
+  function catCardHTML(cat, idx) {
     const iconUrl = `https://api.iconify.design/${cat.icon.replace(':', '/')}.svg?height=56`;
-    const bg = CAT_COLORS[cat.name] || DEFAULT_CAT_COLOR;
+    const bg = CAT_COLOR_PALETTE[idx % CAT_COLOR_PALETTE.length];
     return `
       <div class="cat-card" onclick="${onCatClick}('${cat.name.replace(/'/g, "\\'")}')">
         <div class="cat-card-icon-wrap" style="background:${bg};">
@@ -522,7 +526,7 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
       </div>`;
   }
 
-  catGrid.innerHTML = visible.map(catCardHTML).join('');
+  catGrid.innerHTML = visible.map((cat, idx) => catCardHTML(cat, idx)).join('');
 
   if (hidden.length > 0) {
     const showMoreBtn = document.createElement('div');
@@ -543,7 +547,7 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
     catGrid.appendChild(showMoreBtn);
 
     let expanded = false;
-    const hiddenHTML = hidden.map(catCardHTML).join('');
+    const hiddenHTML = hidden.map((cat, i) => catCardHTML(cat, visibleCount + i)).join('');
     let hiddenNodes = [];
 
     document.getElementById('bsCatShowMore').addEventListener('click', function () {
