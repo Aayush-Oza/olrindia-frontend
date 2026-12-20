@@ -510,8 +510,8 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
   // categories happen to have live products, the colors just cycle
   // through in order. Nothing to keep in sync when categories change.
   const CAT_COLOR_PALETTE = [
-    '#E9E3F7', '#F6E3F2', '#DFF3E8', '#FCEADB',
-    '#F0F0F0', '#E3F0F6', '#F7E9E3', '#EAF4D9',
+    '#E8F4FD', '#FFF3E0', '#E8F5E9', '#FCE4EC',
+    '#EDE7F6', '#E0F7FA', '#F3E5F5', '#FFF1E2',
   ];
 
   function catCardHTML(cat, idx) {
