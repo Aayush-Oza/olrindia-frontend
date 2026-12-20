@@ -26,6 +26,9 @@
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://olrindia.com/">
 
+  <link rel="alternate" href="/browse-products.html" title="All Products on OLR India">
+  <link rel="alternate" href="/browse-vendors.html" title="All Stores on OLR India">
+
   <!-- ── APP LINKS (Android app + manifest) ── -->
   <link rel="manifest" href="/manifest.json">
   <link rel="alternate" href="android-app://com.olrindia.app/https/olrindia.com/">
@@ -217,11 +220,11 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/variables.css?v=33">
-  <link rel="stylesheet" href="css/base.css?v=33">
-  <link rel="stylesheet" href="css/components.css?v=33">
-  <link rel="stylesheet" href="css/index.css?v=33">
-  <link rel="stylesheet" href="css/footer.css?v=33">
+  <link rel="stylesheet" href="css/variables.css?v=34">
+  <link rel="stylesheet" href="css/base.css?v=34">
+  <link rel="stylesheet" href="css/components.css?v=34">
+  <link rel="stylesheet" href="css/index.css?v=34">
+  <link rel="stylesheet" href="css/footer.css?v=34">
 
   <!-- Meta Pixel Code -->
   <script>
@@ -305,7 +308,7 @@
   <nav class="site-nav">
     <div class="site-nav-inner">
       <a class="nav-logo" href="/">
-        <img src="assets/logo.png?v=33" alt="OLR India">
+        <img src="assets/logo.png?v=34" alt="OLR India">
       </a>
       <div class="nav-right">
         <!-- Language -->
@@ -509,7 +512,7 @@
     <div class="auth-modal">
       <button class="auth-modal-close" onclick="closeAuthModal()">✕</button>
       <div class="auth-modal-logo">
-        <img src="assets/logo.png?v=33" alt="OLR India">
+        <img src="assets/logo.png?v=34" alt="OLR India">
         <span>OLR India</span>
       </div>
       <h2 id="authTitle">Log in</h2>
@@ -544,12 +547,12 @@
   </div>
 
   <div id="toast-container"></div>
-  <script src="js/shared/utils.js?v=33"></script>
-  <script src="js/helpers.js?v=33"></script>
-  <script src="js/api.js?v=33"></script>
-  <script src="js/ui.js?v=33"></script>
-  <script src="js/index.js?v=33"></script>
-  <script src="js/shared/browse.js?v=33"></script>
+  <script src="js/shared/utils.js?v=34"></script>
+  <script src="js/helpers.js?v=34"></script>
+  <script src="js/api.js?v=34"></script>
+  <script src="js/ui.js?v=34"></script>
+  <script src="js/index.js?v=34"></script>
+  <script src="js/shared/browse.js?v=34"></script>
   <!-- Google Translate -->
   <div id="google_translate_element" style="display:none;"></div>
   <script>
@@ -607,7 +610,7 @@
     <div class="footer-bottom">
       <div class="footer-bottom-top">
         <a class="footer-logo" href="/">
-          <img src="assets/logo.png?v=33" alt="OLR India">
+          <img src="assets/logo.png?v=34" alt="OLR India">
         </a>
         <div class="footer-app-section">
           <a class="footer-app-btn"
@@ -651,13 +654,20 @@
     </div>
   </footer>
 
-  <script src="js/footer.js?v=33"></script>
+  <script src="js/footer.js?v=34"></script>
   <button class="fab-list-btn" id="fabListBtn" onclick="window.location.href='/vendor/login'">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
       <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
     </svg>
     List Item
   </button>
+  <!-- SEO crawl path: real links, hidden from UI, visible to crawlers -->
+  <div style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;">
+    <a href="/browse-index.html">Browse all products and stores on OLR India</a>
+    <a href="/browse-products.html">All products on OLR India</a>
+    <a href="/browse-vendors.html">All vendor stores on OLR India</a>
+    <a href="https://aayushoza.netlify.app">Aayush Oza - Developer</a>
+  </div>
 </body>
 
 </html>
