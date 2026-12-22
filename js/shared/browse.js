@@ -24,6 +24,14 @@
      any category (including ones not explicitly listed before)
      gets a color, and nothing needs to be kept in sync with the
      category list.
+   · ADDITION: bsNavigateToCategory() — a new, separate function
+     for navigating to a real /category/<slug> URL. Only used by
+     index.js (public homepage), which now passes it as the click
+     handler name to bsRenderCatGrid() instead of 'bsEnterCategory'.
+     user/browse.js and vendor-browse.js are UNCHANGED — they still
+     pass 'bsEnterCategory', so their category cards keep filtering
+     in-place exactly as before. bsEnterCategory() itself is not
+     modified at all.
 ============================================================ */
 
 // ── Shared state ───────────────────────────────────────────────
@@ -428,6 +436,24 @@ function bsEnterCategory(cat) {
   bsUpdateFilterBadge();
   bsResetPagination();
   onLoadProducts(true);
+}
+
+// ── Navigate to a real, indexable /category/<slug> URL ─────────
+// Used ONLY by index.js (public homepage), which passes this function's
+// name ('bsNavigateToCategory') to bsRenderCatGrid() instead of
+// 'bsEnterCategory'. This does NOT replace or modify bsEnterCategory —
+// user/browse.js and vendor-browse.js still use that one, unchanged,
+// so their category cards keep filtering in-place exactly as before.
+// Slug logic matches Python's slugify() in seo_bp.py / generate_sitemap.py
+// exactly, so the URL always resolves to the matching /category/<slug>
+// backend route.
+function bsNavigateToCategory(catName) {
+  const slug = (catName || '')
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  window.location.href = `/category/${slug}`;
 }
 
 // ── Filter sheet open/close ───────────────────────────────────

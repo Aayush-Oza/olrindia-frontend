@@ -154,4 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('navListBtn')?.classList.add('visible');
 })();
   loadHomepage();
+
+  // Someone arriving here from a Google search result for
+  // /category/<slug> (pure URL, no ?query) is served this exact file
+  // by the backend (seo_bp.py), with one small variable injected into
+  // <head> telling us which category to show. Applies it using the
+  // EXISTING bsEnterCategory() — same as a manual filter pick.
+  // Unrelated to category card clicks, which are unchanged.
+  if (window.__OLR_CATEGORY__) {
+    bsEnterCategory(window.__OLR_CATEGORY__);
+  }
 });
