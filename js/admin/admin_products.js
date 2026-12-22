@@ -130,7 +130,7 @@ function renderProducts(products, reset = true) {
   }).join('');
 
   const cards = products.map(p => {
-    const url = `/product?slug=${p.slug}&admin=1`;
+    const url = `/product/${p.slug}?admin=1`;
     const img = p.image
       ? `<img src="${p.image}" class="admin-thumb" alt="${p.name}">`
       : `<div class="admin-thumb"></div>`;

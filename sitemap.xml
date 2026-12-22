@@ -9,4 +9,7 @@
   <sitemap>
     <loc>https://olrindia.com/sitemap-vendors.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://olrindia.com/sitemap-categories.xml</loc>
+  </sitemap>
 </sitemapindex>
