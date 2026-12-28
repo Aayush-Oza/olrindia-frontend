@@ -500,11 +500,31 @@ async function loadProduct() {
     document.getElementById('twImageAlt').setAttribute('content', `${p.name} for ${typeWord} – OLR India`);
 
     // ── Schema ──
+    const rentPriceSpecifications = [
+      [p.rent_per_hour, 'per hour'],
+      [p.rent_per_day, 'per day'],
+      [p.rent_per_month, 'per month'],
+      [p.rent_per_km, 'per km'],
+    ].filter(([price]) => price).map(([price, unitText]) => ({
+      "@type": "UnitPriceSpecification",
+      "price": price,
+      "priceCurrency": "INR",
+      "unitText": unitText,
+    }));
+
     const schemaOffers = (p.category === 'Properties' || p.category === 'Warehouse & Storage')
       ? {
         "@type": "Offer",
         "priceCurrency": "INR",
-        "price": p.total_price || p.price_per_area || 0,
+        "price": p.total_price ?? p.price_per_area ?? undefined,
+        ...(p.price_per_area ? {
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": p.price_per_area,
+            "priceCurrency": "INR",
+            "unitText": `per ${p.area_unit || 'unit'}`
+          }
+        } : {}),
         "availability": "https://schema.org/InStock",
         "areaServed": { "@type": "City", "name": cityText },
         "seller": {
@@ -517,7 +537,7 @@ async function loadProduct() {
       ? {
         "@type": "Offer",
         "priceCurrency": "INR",
-        "price": p.selling_price || 0,
+        "price": p.selling_price ?? undefined,
         "availability": "https://schema.org/InStock",
         "itemCondition": p.condition === 'New'
           ? "https://schema.org/NewCondition"
@@ -532,12 +552,8 @@ async function loadProduct() {
       : {
         "@type": "Offer",
         "priceCurrency": "INR",
-        "price": p.rent_per_day || p.rent_per_hour || p.rent_per_month || 0,
-        "priceSpecification": [
-          p.rent_per_hour && { "@type": "UnitPriceSpecification", "price": p.rent_per_hour, "priceCurrency": "INR", "unitText": "per hour" },
-          p.rent_per_day && { "@type": "UnitPriceSpecification", "price": p.rent_per_day, "priceCurrency": "INR", "unitText": "per day" },
-          p.rent_per_month && { "@type": "UnitPriceSpecification", "price": p.rent_per_month, "priceCurrency": "INR", "unitText": "per month" }
-        ].filter(Boolean),
+        "price": rentPriceSpecifications[0]?.price,
+        "priceSpecification": rentPriceSpecifications,
         "availability": "https://schema.org/InStock",
         "areaServed": { "@type": "City", "name": cityText },
         "seller": {
@@ -556,6 +572,15 @@ async function loadProduct() {
       "url": productUrl,
       "category": p.category || "Product",
       "brand": { "@type": "Brand", "name": "OLR India" },
+      ...((p.category === 'Properties' || p.category === 'Warehouse & Storage') &&
+        p.area_value && p.area_unit ? {
+          "additionalProperty": [{
+            "@type": "PropertyValue",
+            "name": "Area",
+            "value": p.area_value,
+            "unitText": p.area_unit
+          }]
+        } : {}),
       "offers": schemaOffers
     });
 

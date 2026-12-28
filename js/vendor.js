@@ -115,19 +115,7 @@ function buildCard(p) {
       ? `<span class="vendor-badge badge-growth">✓ Verified</span>`
       : '';
 
-  const rentVal   = p.rent_per_day || p.rent_per_hour || p.rent_per_month || p.rent_per_km;
-  const rentLabel = p.rent_per_day   ? '/day'
-    : p.rent_per_hour  ? '/hr'
-    : p.rent_per_month ? '/mo'
-    : p.rent_per_km    ? '/km' : '';
-
-  const price = p.listing_type === 'sell'
-    ? (p.selling_price
-        ? `₹${p.selling_price}`
-        : `<span style="color:var(--c-ink-faint);font-size:12px;">Price not set</span>`)
-    : (rentVal
-        ? `₹${rentVal} <span>${rentLabel}</span>`
-        : `<span style="color:var(--c-ink-faint);font-size:12px;">Price not available</span>`);
+  const price = buildPriceLabel(p, '');
 
   const url = `/product/${p.share_slug}${isAdminView ? '?admin=1' : ''}`;
 
