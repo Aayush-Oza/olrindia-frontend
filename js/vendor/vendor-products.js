@@ -431,6 +431,10 @@ function priceLine(p) {
     const rateStr = p.price_per_area ? ` <span>· ₹${Number(p.price_per_area).toLocaleString('en-IN')}/${p.area_unit || 'unit'}</span>` : '';
     return `₹${Number(p.total_price).toLocaleString('en-IN')} <span>total${unitStr}</span>${rateStr}`;
   }
+  if (p.price_per_area) {
+    const area = p.area_value && p.area_unit ? ` (${p.area_value} ${p.area_unit})` : '';
+    return `₹${Number(p.price_per_area).toLocaleString('en-IN')} <span>/ ${p.area_unit || 'unit'}${area}</span>`;
+  }
   if (p.listing_type === 'sell') {
     return p.selling_price
       ? `₹${Number(p.selling_price).toLocaleString('en-IN')} <span>selling price</span>`
@@ -583,7 +587,7 @@ function renderPreviewModal(productId) {
 
   const images = Array.isArray(p._fullImages) ? p._fullImages : (Array.isArray(p.images) ? p.images : []);
   const isSell = p.listing_type === 'sell';
-  const usesArea = !!p.total_price || CATEGORIES[p.category]?.uses_area_pricing;
+  const usesArea = !!p.total_price || !!p.price_per_area || CATEGORIES[p.category]?.uses_area_pricing;
   const safeName = escProductText(p.name);
 
   let imagesHtml = '';
@@ -612,6 +616,10 @@ function renderPreviewModal(productId) {
       priceHtml = `<div style="font-size:16px;font-weight:700;color:var(--c-blue-deep);margin:10px 0 4px;">₹${Number(p.total_price).toLocaleString('en-IN')} <span style="font-size:13px;font-weight:500;color:var(--c-ink-soft);">total price</span></div>`;
       if (p.price_per_area && p.area_unit)
         priceHtml += `<div style="font-size:13px;color:var(--c-ink-faint);margin-bottom:4px;">₹${Number(p.price_per_area).toLocaleString('en-IN')} per ${escProductText(p.area_unit)}</div>`;
+      if (p.area_value && p.area_unit)
+        priceHtml += `<div style="font-size:13px;color:var(--c-ink-faint);margin-bottom:8px;">Area: ${p.area_value} ${escProductText(p.area_unit)}</div>`;
+    } else if (p.price_per_area) {
+      priceHtml = `<div style="font-size:16px;font-weight:700;color:var(--c-blue-deep);margin:10px 0 4px;">₹${Number(p.price_per_area).toLocaleString('en-IN')} <span style="font-size:13px;font-weight:500;color:var(--c-ink-soft);">per ${escProductText(p.area_unit || 'unit')}</span></div>`;
       if (p.area_value && p.area_unit)
         priceHtml += `<div style="font-size:13px;color:var(--c-ink-faint);margin-bottom:8px;">Area: ${p.area_value} ${escProductText(p.area_unit)}</div>`;
     } else {
@@ -968,7 +976,7 @@ function validateProductForm(form, isAdd) {
   const area = form.querySelector('[name="area"]').value.trim();
   const city = form.querySelector('[name="city"]').value.trim();
   const state = form.querySelector('[name="state"]').value.trim();
-  if (!pincode || !area || !city || !state) {
+  if (!pincode && !lat) {
     document.getElementById('err-location')?.classList.add('visible');
     valid = false;
   }

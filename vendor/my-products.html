@@ -357,6 +357,42 @@
               <div class="field-error-block" id="err-condition">Please select the item condition.</div>
             </div>
           </div>
+          <div class="form-section" id="areaPricingSection" style="display:none;">
+            <div class="form-section-label">Area pricing</div>
+            <div class="field-row-3">
+              <div class="field">
+                <label class="label" for="modalAreaValue">Area size</label>
+                <input class="input" type="number" id="modalAreaValue" name="area_value" placeholder="e.g. 1200" min="0" step="0.01">
+                <div class="field-error" id="err-area-value">Please enter the area size.</div>
+              </div>
+              <div class="field">
+                <label class="label">Area unit</label>
+                <div class="filter-custom-select">
+                  <button type="button" class="filter-custom-select-btn" id="modalAreaUnitBtn">
+                    <span id="modalAreaUnitLabel">Select unit</span>
+                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                      <path d="M1 1l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div class="filter-custom-select-dropdown" id="modalAreaUnitDropdown"></div>
+                </div>
+                <input type="hidden" id="modalAreaUnit" name="area_unit">
+                <div class="field-error-block" id="err-area-unit">Please select an area unit.</div>
+              </div>
+              <div class="field" id="pricePerAreaWrap">
+                <label class="label" for="modalPricePerArea">Price per unit (₹)</label>
+                <input class="input" type="number" id="modalPricePerArea" name="price_per_area" placeholder="e.g. 5000" min="0" step="0.01">
+                <div class="field-hint" id="pricePerAreaUnitHint"></div>
+                <div class="field-error" id="err-price-per-area">Please enter a price per unit.</div>
+              </div>
+            </div>
+            <div class="field" style="max-width:260px;margin-bottom:0;">
+              <label class="label" for="modalTotalPrice">Total price (₹) <span class="opt">optional if per-unit price is set</span></label>
+              <input class="input" type="number" id="modalTotalPrice" name="total_price" placeholder="e.g. 6000000" min="0" step="0.01">
+              <div class="field-error-block" id="err-total-price">Please enter a total price.</div>
+              <div class="field-error-block" id="err-area-price">Set at least one: price per unit or total price.</div>
+            </div>
+          </div>
           <div class="form-section">
             <div class="form-section-label">Location <span class="form-section-label-opt">auto-filled from profile</span></div>
             <div class="field-row">

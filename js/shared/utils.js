@@ -36,6 +36,18 @@ function openProduct(slug, category, city) {
 // priceType: the active filter value ('hour'|'km'|'day'|'month'|'')
 // Pass activeFilters.priceType (or '' for pages without that filter).
 function buildPriceLabel(p, priceType) {
+  if (p.category === 'Properties' || p.category === 'Warehouse & Storage' ||
+      p.total_price || p.price_per_area || p.area_value) {
+    if (p.total_price) {
+      const area = p.area_value && p.area_unit
+        ? ` (${p.area_value} ${p.area_unit})`
+        : '';
+      return `₹${p.total_price} <span>total${area}</span>`;
+    }
+    if (p.price_per_area) {
+      return `₹${p.price_per_area} <span>/ ${p.area_unit || 'unit'}</span>`;
+    }
+  }
   if (p.listing_type === 'sell') {
     return p.selling_price
       ? `₹${p.selling_price}`

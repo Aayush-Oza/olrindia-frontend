@@ -313,7 +313,17 @@ function renderListingChip(listingType) {
 /* ── Render pricing rows ─────────────────────────────────── */
 function renderPricing(p) {
   let ph = '';
-  if (p.listing_type === 'sell') {
+  if (p.category === 'Properties' || p.category === 'Warehouse & Storage') {
+    if (p.area_value && p.area_unit) {
+      ph += priceRow('Area', `${p.area_value} ${p.area_unit}`);
+    }
+    if (p.total_price) {
+      ph += priceRow('Total price', `₹${p.total_price}`);
+    }
+    if (p.price_per_area) {
+      ph += priceRow(`Per ${p.area_unit || 'unit'}`, `₹${p.price_per_area}`);
+    }
+  } else if (p.listing_type === 'sell') {
     if (p.selling_price) ph += priceRow('Selling price', `₹${p.selling_price}`);
     if (p.condition) ph += priceRow('Condition', p.condition);
   } else {
@@ -400,7 +410,11 @@ function buildRelatedCard(p, listingType) {
       : '';
 
   let priceHtml = '';
-  if (listingType === 'sell') {
+  if (p.category === 'Properties' || p.category === 'Warehouse & Storage') {
+    priceHtml = buildPriceLabel(p, '')
+      ? `<div class="product-price">${buildPriceLabel(p, '')}</div>`
+      : '';
+  } else if (listingType === 'sell') {
     priceHtml = p.selling_price
       ? `<div class="product-price">₹${p.selling_price}</div>` : '';
   } else {
@@ -486,7 +500,20 @@ async function loadProduct() {
     document.getElementById('twImageAlt').setAttribute('content', `${p.name} for ${typeWord} – OLR India`);
 
     // ── Schema ──
-    const schemaOffers = listingType === 'sell'
+    const schemaOffers = (p.category === 'Properties' || p.category === 'Warehouse & Storage')
+      ? {
+        "@type": "Offer",
+        "priceCurrency": "INR",
+        "price": p.total_price || p.price_per_area || 0,
+        "availability": "https://schema.org/InStock",
+        "areaServed": { "@type": "City", "name": cityText },
+        "seller": {
+          "@type": "Organization",
+          "name": p.vendor_name || "OLR India Vendor",
+          "member": { "@id": "https://olrindia.com/#organization" }
+        }
+      }
+      : listingType === 'sell'
       ? {
         "@type": "Offer",
         "priceCurrency": "INR",

@@ -258,8 +258,7 @@ function renderAdminVendorInfo(v) {
   `;
 
   document.getElementById('unflagVendorBtn')?.addEventListener('click', async () => {
-    const slug = getStoreSlug();
-    const res = await apiRequest(`/auth/admin/vendors/${slug}/unflag`, 'POST');
+    const res = await apiRequest(`/auth/admin/vendors/${v.id}/unflag`, 'POST');
     if (res.success) { showToast('Vendor unflagged.', 'success'); loadStore(); }
     else showToast(res.message || 'Failed to unflag vendor.', 'error');
   });
@@ -297,8 +296,11 @@ document.getElementById('suspendConfirm')?.addEventListener('click', async () =>
   const reason = document.getElementById('suspendReasonInput').value.trim();
   if (!reason) { showToast('Please enter a reason.', 'error'); return; }
   document.getElementById('suspendModal').classList.remove('is-open');
-  const slug = getStoreSlug();
-  const res = await apiRequest(`/auth/admin/vendors/${slug}/suspend`, 'POST', { reason });
+  if (!currentVendor?.id) {
+    showToast('Vendor details are unavailable. Please reload and try again.', 'error');
+    return;
+  }
+  const res = await apiRequest(`/auth/admin/vendors/${currentVendor.id}/suspend`, 'POST', { reason });
   if (res.success) { showToast('Vendor suspended and notified.', 'success'); loadStore(); }
   else showToast(res.message || 'Failed to suspend.', 'error');
 });

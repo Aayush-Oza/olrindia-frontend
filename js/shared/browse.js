@@ -71,6 +71,7 @@ let bsScrollObserver = null;
 // ── User location (GPS or picked from autocomplete) ────────────
 let bsUserLat = null;
 let bsUserLng = null;
+let bsAreaCategories = new Set();
 
 // Set by page-specific file
 let cfg = {};
@@ -160,8 +161,34 @@ function bsResetCategoryDropdownUI() {
     .forEach(o => o.classList.toggle('active', o.dataset.value === ''));
 }
 
+function bsSyncAreaCategoryFilter(category) {
+  const isAreaCategory = bsAreaCategories.has(category);
+  if (isAreaCategory) {
+    bsActiveFilters.priceType = '';
+    bsActiveFilters.condition = '';
+    document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b => b.classList.remove('active'));
+    if (cfg.filterConditionId) {
+      const condition = document.getElementById(cfg.filterConditionId);
+      if (condition) condition.value = '';
+    }
+  }
+  const priceGroup = document.getElementById(cfg.filterGroupPriceTypeId);
+  const conditionGroup = document.getElementById(cfg.filterGroupConditionId);
+  if (bsActiveTab === 'rent' && priceGroup) {
+    priceGroup.style.display = isAreaCategory ? 'none' : '';
+  }
+  if (bsActiveTab === 'sell' && conditionGroup) {
+    conditionGroup.style.display = isAreaCategory ? 'none' : '';
+  }
+}
+
 // ── Category dropdown ─────────────────────────────────────────
 function bsPopulateCategoryDropdown(categories) {
+  bsAreaCategories = new Set(
+    (categories || [])
+      .filter(c => c.uses_area_pricing || c.name === 'Properties' || c.name === 'Warehouse & Storage')
+      .map(c => c.name)
+  );
   // keep hidden select in sync for JS compatibility
   const sel = document.getElementById(cfg.filterCategoryId);
   if (sel) {
@@ -208,6 +235,7 @@ function bsPopulateCategoryDropdown(categories) {
       dropdown.querySelectorAll('.filter-custom-select-option').forEach(o => o.classList.remove('active'));
       opt.classList.add('active');
       dropdown.classList.remove('open');
+      bsSyncAreaCategoryFilter(val);
     });
   });
 
@@ -349,6 +377,21 @@ function _bsIsAreaPriceLabel(label) {
 }
 
 function bsBuildPriceLabel(p) {
+  if (p.category === 'Properties' || p.category === 'Warehouse & Storage' ||
+      p.area_value || p.area_unit || p.total_price || p.price_per_area) {
+    if (p.total_price || p.price_val && p.price_label?.startsWith('total')) {
+      const value = p.total_price || p.price_val;
+      const label = p.price_label || (
+        p.area_value && p.area_unit ? `total (${p.area_value} ${p.area_unit})` : 'total'
+      );
+      return `₹${value} <span>${label}</span>`;
+    }
+    if (p.price_per_area || p.price_val && p.price_label?.startsWith('per ')) {
+      const value = p.price_per_area || p.price_val;
+      const label = p.price_label || `per ${p.area_unit || 'unit'}`;
+      return `₹${value} <span>${label}</span>`;
+    }
+  }
   if (!p.price_val)
     return `<span style="color:var(--c-ink-faint);font-size:12px;">${p.listing_type === 'sell' ? 'Price not set' : 'Price not available'}</span>`;
 
@@ -368,7 +411,16 @@ function bsOpenProduct(slug, category, city) {
 
 // ── Condition label ───────────────────────────────────────────
 function bsConditionLabel(val) {
-  return { new: 'New', like_new: 'Like New', good: 'Good', fair: 'Fair' }[val] || val;
+  return {
+    new: 'New',
+    like_new: 'Like New',
+    good: 'Good',
+    fair: 'Fair',
+    'New': 'New',
+    'Used - Like New': 'Like New',
+    'Used - Good': 'Good',
+    'Used - Fair': 'Fair',
+  }[val] || val;
 }
 
 // ── Clear all filters ─────────────────────────────────────────
@@ -967,8 +1019,10 @@ function _bindFilterEvents() {
 
   // ── Apply filters ─────────────────────────────────────────────
   document.getElementById(cfg.filterApplyBtnId)?.addEventListener('click', () => {
-    const selectedType = document.querySelector(`${cfg.priceTypeBtnSelector}.active`)?.dataset.type || '';
+    let selectedType = document.querySelector(`${cfg.priceTypeBtnSelector}.active`)?.dataset.type || '';
     bsActiveFilters.category = document.getElementById(cfg.filterCategoryId).value;
+    bsSyncAreaCategoryFilter(bsActiveFilters.category);
+    if (bsAreaCategories.has(bsActiveFilters.category)) selectedType = '';
     bsActiveFilters.city = document.getElementById(cfg.filterCityId).value.trim();
 
     // Clear coords if city was cleared manually
