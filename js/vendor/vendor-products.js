@@ -1,13 +1,16 @@
 /* ============================================================
-   OLR INDIA – VENDOR PRODUCTS JS  v10
+   OLR INDIA – VENDOR PRODUCTS JS  v11
    Requires: vendor-nav.js, vendor-upgrade.js
-   Pricing rules (which rent fields a category allows) and item
-   conditions come from the backend - nothing is hardcoded here.
+   Pricing rules (which rent fields a category allows), whether a
+   category uses area-based pricing (Properties / Warehouse &
+   Storage), the list of area units, and item conditions all come
+   from the backend - nothing is hardcoded here.
    ============================================================ */
 
 // ── State ─────────────────────────────────────────────────────
 let allProducts = [];
-let CATEGORIES = {};   // { "Category": { subcategories: [...], pricing_fields: ["per_day", ...] } }
+let CATEGORIES = {};   // { "Category": { subcategories: [...], pricing_fields: [...], uses_area_pricing: bool } }
+let AREA_UNITS = [];    // ["sqft","sqyd","sqm","acre","bigha","guntha"]
 let CONDITIONS = [];
 let editingId = null;
 let currentListingType = 'rent';
@@ -85,11 +88,21 @@ async function loadVendorProfile(onLoaded) {
     listenToUnreadBadge();
   }
 }
+// Units where a per-unit rate is meaningful. "bigha" is excluded — its
+// size varies by state, so a "₹/bigha" rate would be misleading; bigha
+// listings must use total price only. Keep this in sync with the
+// backend's AREA_UNITS_WITH_RATE.
+const AREA_UNITS_WITH_RATE = ['sqft', 'sqyd', 'sqm', 'acre', 'guntha'];
+
 // ── Load categories ───────────────────────────────────────────
 async function loadCategories() {
   const res = await apiRequest('/auth/vendor/categories', 'GET');
-  if (res.success) CATEGORIES = res.categories;
+  if (res.success) {
+    CATEGORIES = res.categories;
+    AREA_UNITS = Array.isArray(res.area_units) ? res.area_units : [];
+  }
   initCategoryDropdown();
+  initAreaUnitDropdown();
 }
 
 function initCategoryDropdown() {
@@ -110,6 +123,57 @@ function initCategoryDropdown() {
   });
 }
 
+// ── Area unit dropdown (Properties / Warehouse & Storage only) ─
+function initAreaUnitDropdown() {
+  const dropdown = document.getElementById('modalAreaUnitDropdown');
+  if (!dropdown) return;
+  dropdown.innerHTML = '';
+  const clearOpt = document.createElement('div');
+  clearOpt.className = 'filter-custom-select-option';
+  clearOpt.textContent = 'Select unit';
+  clearOpt.addEventListener('click', () => setAreaUnitValue('', 'Select unit'));
+  dropdown.appendChild(clearOpt);
+  AREA_UNITS.forEach(u => {
+    const opt = document.createElement('div');
+    opt.className = 'filter-custom-select-option';
+    opt.textContent = u;
+    opt.addEventListener('click', () => setAreaUnitValue(u, u));
+    dropdown.appendChild(opt);
+  });
+}
+
+function setAreaUnitValue(val, label) {
+  const hidden = document.getElementById('modalAreaUnit');
+  const labelEl = document.getElementById('modalAreaUnitLabel');
+  if (hidden) hidden.value = val;
+  if (labelEl) labelEl.textContent = label;
+  document.getElementById('modalAreaUnitDropdown')?.classList.remove('open');
+  clearFieldError('modalAreaUnit', 'err-area-unit');
+  updatePricePerAreaAvailability(val);
+}
+
+// bigha (and any future unit outside AREA_UNITS_WITH_RATE) doesn't support
+// a per-unit rate — disable that field and push the vendor toward total
+// price instead, rather than letting them type a rate we'll reject.
+function updatePricePerAreaAvailability(areaUnit) {
+  const ppaInput = document.getElementById('modalPricePerArea');
+  const ppaWrap = document.getElementById('pricePerAreaWrap');
+  const hint = document.getElementById('pricePerAreaUnitHint');
+  if (!ppaInput) return;
+  const rateAllowed = !areaUnit || AREA_UNITS_WITH_RATE.includes(areaUnit);
+  ppaInput.disabled = !rateAllowed;
+  if (!rateAllowed) {
+    ppaInput.value = '';
+    clearFieldError('modalPricePerArea', 'err-price-per-area');
+  }
+  if (ppaWrap) ppaWrap.classList.toggle('disabled', !rateAllowed);
+  if (hint) {
+    hint.textContent = rateAllowed
+      ? ''
+      : `A per-unit rate isn't available for "${areaUnit}" since its size varies by state — please use total price.`;
+  }
+}
+
 function setCategoryValue(val, label) {
   document.getElementById('modalCategory').value = val;
   document.getElementById('modalCategoryLabel').textContent = label;
@@ -118,24 +182,26 @@ function setCategoryValue(val, label) {
   setSubcategoryValue('', 'Select subcategory');
   // populate subcategories
   const subDropdown = document.getElementById('modalSubcategoryDropdown');
-  if (!subDropdown) return;
-  subDropdown.innerHTML = '';
-  const subs = (CATEGORIES[val] || {}).subcategories || [];
-  if (subs.length) {
-    const clearOpt = document.createElement('div');
-    clearOpt.className = 'filter-custom-select-option';
-    clearOpt.textContent = 'Select subcategory';
-    clearOpt.addEventListener('click', () => setSubcategoryValue('', 'Select subcategory'));
-    subDropdown.appendChild(clearOpt);
-    subs.forEach(s => {
-      const opt = document.createElement('div');
-      opt.className = 'filter-custom-select-option';
-      opt.textContent = s;
-      opt.addEventListener('click', () => setSubcategoryValue(s, s));
-      subDropdown.appendChild(opt);
-    });
+  if (subDropdown) {
+    subDropdown.innerHTML = '';
+    const subs = (CATEGORIES[val] || {}).subcategories || [];
+    if (subs.length) {
+      const clearOpt = document.createElement('div');
+      clearOpt.className = 'filter-custom-select-option';
+      clearOpt.textContent = 'Select subcategory';
+      clearOpt.addEventListener('click', () => setSubcategoryValue('', 'Select subcategory'));
+      subDropdown.appendChild(clearOpt);
+      subs.forEach(s => {
+        const opt = document.createElement('div');
+        opt.className = 'filter-custom-select-option';
+        opt.textContent = s;
+        opt.addEventListener('click', () => setSubcategoryValue(s, s));
+        subDropdown.appendChild(opt);
+      });
+    }
   }
   updateRentFields();
+  updatePricingMode();
   clearFieldError('modalCategory', 'err-category');
 }
 
@@ -175,11 +241,61 @@ function selectCondition(val) {
   document.getElementById('err-condition')?.classList.remove('visible');
 }
 
+// ── Does the currently-selected category use area pricing? ────
+function categoryUsesAreaPricing() {
+  const cat = document.getElementById('modalCategory')?.value;
+  return !!(CATEGORIES[cat]?.uses_area_pricing);
+}
+
+// ── Pricing mode switch: rent/sell fields vs area-pricing fields
+// Properties & Warehouse & Storage listings never use rent_per_X
+// or selling_price — they always use area_value / area_unit /
+// price_per_area / total_price instead, regardless of the
+// Rent/Sell toggle (which stays visible just to label the listing).
+function updatePricingMode() {
+  const usesArea = categoryUsesAreaPricing();
+  const areaSection = document.getElementById('areaPricingSection');
+  const rentSection = document.getElementById('rentFieldsSection');
+  const sellSection = document.getElementById('sellFieldsSection');
+  if (!areaSection) return; // markup not present on this page
+
+  if (usesArea) {
+    areaSection.style.display = '';
+    rentSection.style.display = 'none';
+    sellSection.style.display = 'none';
+    updatePricePerAreaAvailability(document.getElementById('modalAreaUnit')?.value || '');
+  } else {
+    areaSection.style.display = 'none';
+    if (currentListingType === 'rent') {
+      rentSection.style.display = '';
+      sellSection.style.display = 'none';
+    } else {
+      rentSection.style.display = 'none';
+      sellSection.style.display = '';
+    }
+    // Clear stale area values if the vendor switches away from an area category
+    const av = document.getElementById('modalAreaValue');
+    const pa = document.getElementById('modalPricePerArea');
+    const tp = document.getElementById('modalTotalPrice');
+    if (av) av.value = '';
+    if (pa) pa.value = '';
+    if (tp) tp.value = '';
+    setAreaUnitValue('', 'Select unit');
+  }
+}
+
 // ── Listing type toggle ───────────────────────────────────────
 function setListingType(type) {
   currentListingType = type;
   document.getElementById('toggleRent')?.classList.toggle('active', type === 'rent');
   document.getElementById('toggleSell')?.classList.toggle('active', type === 'sell');
+
+  if (categoryUsesAreaPricing()) {
+    // Area-priced categories ignore the rent/sell field split entirely.
+    updatePricingMode();
+    return;
+  }
+
   document.getElementById('rentFieldsSection').style.display = type === 'rent' ? '' : 'none';
   document.getElementById('sellFieldsSection').style.display = type === 'sell' ? '' : 'none';
   if (type === 'sell') {
@@ -199,6 +315,7 @@ function setListingType(type) {
 
 // ── Rent field visibility (rules come from the backend) ───────
 function updateRentFields() {
+  if (categoryUsesAreaPricing()) return; // area categories don't show rent fields at all
   const cat = document.getElementById('modalCategory').value;
   const allowed = (CATEGORIES[cat]?.pricing_fields || ['per_day'])
     .map(f => f.replace('per_', ''));
@@ -307,6 +424,13 @@ function updateStats() {
 }
 
 function priceLine(p) {
+  // Properties / Warehouse & Storage: always show total price, with the
+  // per-area rate as context — both are vendor-entered, never calculated.
+  if (p.total_price) {
+    const unitStr = (p.area_value && p.area_unit) ? ` (${p.area_value} ${p.area_unit})` : '';
+    const rateStr = p.price_per_area ? ` <span>· ₹${Number(p.price_per_area).toLocaleString('en-IN')}/${p.area_unit || 'unit'}</span>` : '';
+    return `₹${Number(p.total_price).toLocaleString('en-IN')} <span>total${unitStr}</span>${rateStr}`;
+  }
   if (p.listing_type === 'sell') {
     return p.selling_price
       ? `₹${Number(p.selling_price).toLocaleString('en-IN')} <span>selling price</span>`
@@ -459,6 +583,7 @@ function renderPreviewModal(productId) {
 
   const images = Array.isArray(p._fullImages) ? p._fullImages : (Array.isArray(p.images) ? p.images : []);
   const isSell = p.listing_type === 'sell';
+  const usesArea = !!p.total_price || CATEGORIES[p.category]?.uses_area_pricing;
   const safeName = escProductText(p.name);
 
   let imagesHtml = '';
@@ -482,7 +607,17 @@ function renderPreviewModal(productId) {
   const statusBadgeHtml = `<span class="product-status-badge ${p.is_active ? '' : 'inactive'}" style="position:static;">${p.is_active ? 'Live' : 'Inactive'}</span>`;
 
   let priceHtml = '';
-  if (isSell) {
+  if (usesArea) {
+    if (p.total_price) {
+      priceHtml = `<div style="font-size:16px;font-weight:700;color:var(--c-blue-deep);margin:10px 0 4px;">₹${Number(p.total_price).toLocaleString('en-IN')} <span style="font-size:13px;font-weight:500;color:var(--c-ink-soft);">total price</span></div>`;
+      if (p.price_per_area && p.area_unit)
+        priceHtml += `<div style="font-size:13px;color:var(--c-ink-faint);margin-bottom:4px;">₹${Number(p.price_per_area).toLocaleString('en-IN')} per ${escProductText(p.area_unit)}</div>`;
+      if (p.area_value && p.area_unit)
+        priceHtml += `<div style="font-size:13px;color:var(--c-ink-faint);margin-bottom:8px;">Area: ${p.area_value} ${escProductText(p.area_unit)}</div>`;
+    } else {
+      priceHtml = '<div style="font-size:13px;color:var(--c-ink-faint);margin:10px 0 8px;">Price not set</div>';
+    }
+  } else if (isSell) {
     priceHtml = p.selling_price
       ? `<div style="font-size:16px;font-weight:700;color:#15803d;margin:10px 0 4px;">₹${Number(p.selling_price).toLocaleString('en-IN')} <span style="font-size:13px;font-weight:500;color:var(--c-ink-soft);">selling price</span></div>`
       : '<div style="font-size:13px;color:var(--c-ink-faint);margin:10px 0 4px;">Price not set</div>';
@@ -819,6 +954,7 @@ function validateProductForm(form, isAdd) {
   const cat = document.getElementById('modalCategory').value;
   const pincode = form.querySelector('[name="pincode"]').value.trim();
   const lat = document.getElementById('modalLat').value.trim();
+  const usesArea = categoryUsesAreaPricing();
 
   if (!name) { setFieldError('modalName', 'err-name'); valid = false; }
   if (!cat) { setFieldError('modalCategory', 'err-category'); valid = false; }
@@ -837,8 +973,23 @@ function validateProductForm(form, isAdd) {
     valid = false;
   }
 
-  // FIX 3: Rent rate validation — at least one must remain (both add and edit)
-  if (lt === 'rent') {
+  if (usesArea) {
+    // Properties / Warehouse & Storage: area + area unit are always
+    // required. Of price-per-unit-area and total price, AT LEAST ONE is
+    // required — not both — so the vendor only fills in whichever number
+    // they actually know. No auto-calculation, no unit conversion.
+    const areaValue = document.getElementById('modalAreaValue')?.value.trim();
+    const areaUnit = document.getElementById('modalAreaUnit')?.value;
+    const pricePerArea = document.getElementById('modalPricePerArea')?.value.trim();
+    const totalPrice = document.getElementById('modalTotalPrice')?.value.trim();
+
+    if (!areaValue) { setFieldError('modalAreaValue', 'err-area-value'); valid = false; }
+    if (!areaUnit) { document.getElementById('err-area-unit')?.classList.add('visible'); valid = false; }
+    if (!pricePerArea && !totalPrice) {
+      document.getElementById('err-area-price')?.classList.add('visible');
+      valid = false;
+    }
+  } else if (lt === 'rent') {
     const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
     const rk = form.querySelector('[name="rent_per_km"]').value.trim();
     const rd = form.querySelector('[name="rent_per_day"]').value.trim();
@@ -886,6 +1037,7 @@ function openAddModal() {
   setListingType('rent');
   renderConditionChips('');
   clearLocationHiddens();
+  setAreaUnitValue('', 'Select unit');
   setCategoryValue('', 'Select category');
 
   const account = getSessionAccount('vendor');
@@ -924,8 +1076,6 @@ async function openEditModal(productId) {
   }
 
   currentListingType = lt;
-  document.getElementById('rentFieldsSection').style.display = lt === 'rent' ? '' : 'none';
-  document.getElementById('sellFieldsSection').style.display = lt === 'sell' ? '' : 'none';
 
   form.querySelector('[name="name"]').value = p.name || '';
   form.querySelector('[name="description"]').value = p.description || '';
@@ -936,7 +1086,23 @@ async function openEditModal(productId) {
   document.getElementById('modalLat').value = p.latitude || '';
   document.getElementById('modalLng').value = p.longitude || '';
 
-  if (lt === 'rent') {
+  // Set category and subcategory via custom dropdowns first — this also
+  // flips rentFieldsSection/sellFieldsSection/areaPricingSection visibility
+  // via updatePricingMode(), so it must happen before we fill in values.
+  setCategoryValue(p.category || '', p.category || 'Select category');
+  setTimeout(() => setSubcategoryValue(p.subcategory || '', p.subcategory || 'Select subcategory'), 50);
+
+  const usesArea = !!(CATEGORIES[p.category]?.uses_area_pricing);
+
+  if (usesArea) {
+    const av = document.getElementById('modalAreaValue');
+    const pa = document.getElementById('modalPricePerArea');
+    const tp = document.getElementById('modalTotalPrice');
+    if (av) av.value = p.area_value || '';
+    if (pa) pa.value = p.price_per_area || '';
+    if (tp) tp.value = p.total_price || '';
+    setAreaUnitValue(p.area_unit || '', p.area_unit || 'Select unit');
+  } else if (lt === 'rent') {
     form.querySelector('[name="rent_per_hour"]').value = p.rent_per_hour || '';
     form.querySelector('[name="rent_per_km"]').value = p.rent_per_km || '';
     form.querySelector('[name="rent_per_day"]').value = p.rent_per_day || '';
@@ -963,11 +1129,11 @@ async function openEditModal(productId) {
     city: p.city || '', state: p.state || '',
     latitude: String(p.latitude || ''),
     longitude: String(p.longitude || ''),
+    area_value: String(p.area_value || ''),
+    area_unit: p.area_unit || '',
+    price_per_area: String(p.price_per_area || ''),
+    total_price: String(p.total_price || ''),
   };
-
-  // Set category and subcategory via custom dropdowns
-  setCategoryValue(p.category || '', p.category || 'Select category');
-  setTimeout(() => setSubcategoryValue(p.subcategory || '', p.subcategory || 'Select subcategory'), 50);
 
   apiRequest(`/auth/vendor/products/${productId}/images`, 'GET').then(res => {
     loadExistingImages(res.success ? res.images : p.images);
@@ -995,6 +1161,7 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
   const pincode = form.querySelector('[name="pincode"]').value.trim();
   const lat = document.getElementById('modalLat').value.trim();
   const lng = document.getElementById('modalLng').value.trim();
+  const usesArea = categoryUsesAreaPricing();
 
   if (editingId === null) {
     // ══ ADD ══
@@ -1011,7 +1178,14 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
     fd.append('latitude', lat || '');
     fd.append('longitude', lng || '');
 
-    if (lt === 'rent') {
+    if (usesArea) {
+      // Properties / Warehouse & Storage — area + price-per-area + total
+      // price, all vendor-entered, no rent/sell fields at all.
+      fd.append('area_value', document.getElementById('modalAreaValue').value.trim());
+      fd.append('area_unit', document.getElementById('modalAreaUnit').value);
+      fd.append('price_per_area', document.getElementById('modalPricePerArea').value.trim());
+      fd.append('total_price', document.getElementById('modalTotalPrice').value.trim());
+    } else if (lt === 'rent') {
       fd.append('rent_per_hour', form.querySelector('[name="rent_per_hour"]').value.trim());
       fd.append('rent_per_km', form.querySelector('[name="rent_per_km"]').value.trim());
       fd.append('rent_per_day', form.querySelector('[name="rent_per_day"]').value.trim());
@@ -1081,7 +1255,12 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
       longitude: lng ? parseFloat(lng) : undefined,
     };
 
-    if (lt === 'rent') {
+    if (usesArea) {
+      data.area_value = document.getElementById('modalAreaValue').value.trim() || undefined;
+      data.area_unit = document.getElementById('modalAreaUnit').value || undefined;
+      data.price_per_area = document.getElementById('modalPricePerArea').value.trim() || undefined;
+      data.total_price = document.getElementById('modalTotalPrice').value.trim() || undefined;
+    } else if (lt === 'rent') {
       const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
       const rk = form.querySelector('[name="rent_per_km"]').value.trim();
       const rd = form.querySelector('[name="rent_per_day"]').value.trim();
@@ -1112,7 +1291,15 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
       city !== snap.city || state !== snap.state ||
       lat !== snap.latitude || lng !== snap.longitude;
 
-    if (lt === 'rent') {
+    if (usesArea) {
+      const av = document.getElementById('modalAreaValue').value.trim();
+      const au = document.getElementById('modalAreaUnit').value;
+      const pa = document.getElementById('modalPricePerArea').value.trim();
+      const tp = document.getElementById('modalTotalPrice').value.trim();
+      hasFieldChange = hasFieldChange ||
+        av !== snap.area_value || au !== snap.area_unit ||
+        pa !== snap.price_per_area || tp !== snap.total_price;
+    } else if (lt === 'rent') {
       const rh = form.querySelector('[name="rent_per_hour"]').value.trim();
       const rk = form.querySelector('[name="rent_per_km"]').value.trim();
       const rd = form.querySelector('[name="rent_per_day"]').value.trim();
@@ -1184,26 +1371,41 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProducts();
 
   // Real-time error clearing
-  ['modalName', 'modalSellingPrice'].forEach(id => {
-    const errMap = { modalName: 'err-name', modalSellingPrice: 'err-sell-price' };
+  ['modalName', 'modalSellingPrice', 'modalAreaValue', 'modalPricePerArea', 'modalTotalPrice'].forEach(id => {
+    const errMap = {
+      modalName: 'err-name',
+      modalSellingPrice: 'err-sell-price',
+      modalAreaValue: 'err-area-value',
+      modalPricePerArea: 'err-price-per-area',
+      modalTotalPrice: 'err-total-price',
+    };
     document.getElementById(id)?.addEventListener('input', () => clearFieldError(id, errMap[id]));
   });
 
-  // Custom dropdown toggle — category & subcategory
+  // Custom dropdown toggle — category, subcategory & area unit
   document.addEventListener('click', e => {
     const catBtn = document.getElementById('modalCategoryBtn');
     const catDD = document.getElementById('modalCategoryDropdown');
     const subBtn = document.getElementById('modalSubcategoryBtn');
     const subDD = document.getElementById('modalSubcategoryDropdown');
+    const unitBtn = document.getElementById('modalAreaUnitBtn');
+    const unitDD = document.getElementById('modalAreaUnitDropdown');
     if (catBtn?.contains(e.target)) {
       catDD.classList.toggle('open');
       subDD?.classList.remove('open');
+      unitDD?.classList.remove('open');
     } else if (subBtn?.contains(e.target)) {
       subDD.classList.toggle('open');
       catDD?.classList.remove('open');
+      unitDD?.classList.remove('open');
+    } else if (unitBtn?.contains(e.target)) {
+      unitDD?.classList.toggle('open');
+      catDD?.classList.remove('open');
+      subDD?.classList.remove('open');
     } else {
       catDD?.classList.remove('open');
       subDD?.classList.remove('open');
+      unitDD?.classList.remove('open');
     }
   });
 });

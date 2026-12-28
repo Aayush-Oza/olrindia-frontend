@@ -32,6 +32,21 @@
      pass 'bsEnterCategory', so their category cards keep filtering
      in-place exactly as before. bsEnterCategory() itself is not
      modified at all.
+   · BUG FIX: bsBuildPriceLabel() now renders area-priced listings
+     (Properties / Warehouse & Storage) correctly. These carry a
+     full phrase in price_label ("total (5 bigha)", "per sqft")
+     instead of a short rate word ("day", "hour"), so the old
+     rent-style "₹X / <price_label>" format read wrong for them
+     (a stray "/" before a whole phrase). Area-priced listings are
+     now shown as "₹X <price_label>" with no slash, independent of
+     listing_type (rent vs sell), since a Properties/Warehouse
+     listing can be either and still uses area pricing either way.
+     NOTE: this assumes the public products API's price_label for
+     an area-priced listing is a full phrase like "total (...)" or
+     "per sqft" — i.e. the same convention as Product.to_dict_card()
+     in models/vendor.py. If the public endpoint serializes these
+     listings differently, this function's detection (checking for
+     "total" / "per " in price_label) needs to match that instead.
 ============================================================ */
 
 // ── Shared state ───────────────────────────────────────────────
@@ -322,11 +337,26 @@ function bsAttachSentinel() {
 }
 
 // ── Price label ───────────────────────────────────────────────
+// Area-priced listings (Properties / Warehouse & Storage) carry a full
+// phrase in price_label — "total (5 bigha)" or "per sqft" — instead of a
+// short rate word like "day"/"hour". Detect that and render without the
+// "/ " separator used for normal rent rates, since the phrase already
+// reads correctly on its own. This check is independent of listing_type:
+// a Properties listing can be rent or sell and still be area-priced.
+function _bsIsAreaPriceLabel(label) {
+  if (!label) return false;
+  return label.startsWith('total') || label.startsWith('per ');
+}
+
 function bsBuildPriceLabel(p) {
-  if (p.listing_type === 'sell')
-    return p.price_val ? `₹${p.price_val}` : `<span style="color:var(--c-ink-faint);font-size:12px;">Price not set</span>`;
   if (!p.price_val)
-    return `<span style="color:var(--c-ink-faint);font-size:12px;">Price not available</span>`;
+    return `<span style="color:var(--c-ink-faint);font-size:12px;">${p.listing_type === 'sell' ? 'Price not set' : 'Price not available'}</span>`;
+
+  if (_bsIsAreaPriceLabel(p.price_label)) {
+    return `₹${p.price_val} <span>${p.price_label}</span>`;
+  }
+  if (p.listing_type === 'sell')
+    return `₹${p.price_val}`;
   return `₹${p.price_val} <span>/ ${p.price_label}</span>`;
 }
 
