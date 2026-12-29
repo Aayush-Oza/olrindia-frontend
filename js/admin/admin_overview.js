@@ -10,6 +10,7 @@ async function loadStats() {
 
   // ── Totals ────────────────────────────────────────────────
   document.getElementById('statUsers').textContent          = s.total_users;
+  document.getElementById('statVerifiedUsers').textContent  = s.verified_users;
   document.getElementById('statVendors').textContent        = s.total_vendors;
   document.getElementById('statProducts').textContent       = s.total_products;
   document.getElementById('statActiveProducts').textContent = s.active_products;
