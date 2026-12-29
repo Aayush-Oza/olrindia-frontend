@@ -5,6 +5,100 @@
 
 const wishedIds = new Set();
 const wishedSlugs = new Map();
+const USER_BROWSE_RETURN_KEY = 'olr_user_browse_return';
+
+function saveUserBrowseState() {
+  sessionStorage.setItem(USER_BROWSE_RETURN_KEY, JSON.stringify({
+    tab: bsActiveTab,
+    filters: {
+      ...bsActiveFilters,
+      priceMax: Number.isFinite(bsActiveFilters.priceMax) ? bsActiveFilters.priceMax : null,
+    },
+    search: document.getElementById('searchInput').value,
+    userLat: bsUserLat,
+    userLng: bsUserLng,
+    page: bsCurrentPage,
+    scrollY: window.scrollY,
+  }));
+}
+
+function takeUserBrowseReturnState() {
+  const saved = sessionStorage.getItem(USER_BROWSE_RETURN_KEY);
+  sessionStorage.removeItem(USER_BROWSE_RETURN_KEY);
+  if (!saved) return null;
+
+  try {
+    const state = JSON.parse(saved);
+    if (!state || !['all', 'rent', 'sell'].includes(state.tab) || !state.filters) return null;
+    return state;
+  } catch {
+    return null;
+  }
+}
+
+function restoreUserBrowseControls(state) {
+  bsActiveTab = state.tab;
+  document.getElementById('tabAll').classList.toggle('active', state.tab === 'all');
+  document.getElementById('tabRent').classList.toggle('active', state.tab === 'rent');
+  document.getElementById('tabSell').classList.toggle('active', state.tab === 'sell');
+  document.getElementById('filterGroupPriceType').style.display = state.tab === 'rent' ? '' : 'none';
+  document.getElementById('filterGroupCondition').style.display = state.tab === 'sell' ? '' : 'none';
+
+  bsActiveFilters = {
+    category: state.filters.category || '',
+    city: state.filters.city || '',
+    priceType: state.filters.priceType || '',
+    condition: state.filters.condition || '',
+    priceMin: Number(state.filters.priceMin) || 0,
+    priceMax: state.filters.priceMax == null ? Infinity : Number(state.filters.priceMax),
+  };
+  bsUserLat = Number.isFinite(state.userLat) ? state.userLat : null;
+  bsUserLng = Number.isFinite(state.userLng) ? state.userLng : null;
+
+  document.getElementById('searchInput').value = state.search || '';
+  document.getElementById('filterCity').value = bsActiveFilters.city;
+  document.getElementById('filterCondition').value = bsActiveFilters.condition;
+  document.getElementById('filterPriceMin').value = bsActiveFilters.priceMin || '';
+  document.getElementById('filterPriceMax').value =
+    bsActiveFilters.priceMax < Infinity ? bsActiveFilters.priceMax : '';
+  document.querySelectorAll('.price-type-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.type === bsActiveFilters.priceType);
+  });
+}
+
+async function restoreUserBrowseState(state) {
+  restoreUserBrowseControls(state);
+  await loadHomepage();
+
+  document.getElementById('filterCategory').value = bsActiveFilters.category;
+  bsSyncAreaCategoryFilter(bsActiveFilters.category);
+  bsRenderActiveFilterChips();
+  bsUpdateFilterBadge();
+
+  const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
+    typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
+  ) || document.getElementById('searchInput').value.trim();
+
+  if (hasAppliedFilters) {
+    const homeSection = document.getElementById('bsHomeSection');
+    if (homeSection) homeSection.style.display = 'none';
+    document.getElementById('productGrid').style.display = 'grid';
+    document.getElementById('productsTitle').textContent =
+      bsActiveFilters.category ||
+      (document.getElementById('searchInput').value.trim() ? 'Search Results' : 'All Products');
+    bsResetPagination();
+    await loadProducts(true);
+
+    const targetPage = Math.max(1, Number(state.page) || 1);
+    while (bsCurrentPage < targetPage && bsHasMore) {
+      const previousPage = bsCurrentPage;
+      await bsAppendNextBatch();
+      if (bsCurrentPage === previousPage) break;
+    }
+  }
+
+  requestAnimationFrame(() => window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0)));
+}
 
 // ── Product card HTML ─────────────────────────────────────────
 function productCardHTML(p) {
@@ -124,7 +218,7 @@ async function loadWishlist() {
 function switchTab(tab) { bsSwitchTab(tab); }
 
 // ── Init ──────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   browseSharedInit({
     tabAllId: 'tabAll',
     tabRentId: 'tabRent',
@@ -158,14 +252,30 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   loadNavUser();
-  loadHomepage();
-  loadWishlist().catch(err => console.error('Wishlist load failed:', err));
+  const returnState = takeUserBrowseReturnState();
+  if (returnState) {
+    await loadWishlist().catch(err => console.error('Wishlist load failed:', err));
+    await restoreUserBrowseState(returnState);
+  } else {
+    loadHomepage();
+    loadWishlist().catch(err => console.error('Wishlist load failed:', err));
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const catParam = urlParams.get('category');
-  if (catParam) bsEnterCategory(catParam);
+    const urlParams = new URLSearchParams(window.location.search);
+    const catParam = urlParams.get('category');
+    if (catParam) bsEnterCategory(catParam);
+  }
 });
 
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) { loadHomepage(); loadWishlist().catch(() => { }); }
+  if (event.persisted) {
+    sessionStorage.removeItem(USER_BROWSE_RETURN_KEY);
+    loadWishlist().catch(() => { });
+  }
 });
+
+document.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!(event.target instanceof Element) || event.target.closest('button')) return;
+  const productLink = event.target.closest('a.product-card[href^="/product/"]');
+  if (productLink) saveUserBrowseState();
+}, true);

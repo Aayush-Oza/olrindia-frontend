@@ -527,7 +527,7 @@ async function loadProduct() {
       "unitText": unitText,
     }));
 
-    const schemaOffers = (p.category === 'Properties' || p.category === 'Warehouse & Storage')
+        const schemaOffers = (p.total_price || p.price_per_area)
       ? {
         "@type": "Offer",
         "priceCurrency": "INR",

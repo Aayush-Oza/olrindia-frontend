@@ -5,6 +5,102 @@
 
 const PAGE_INITIAL = 20;
 const PAGE_MORE    = 20;
+const INDEX_BROWSE_RETURN_KEY = 'olr_index_browse_return';
+
+function saveIndexBrowseState() {
+  const priceMax = bsActiveFilters.priceMax;
+  sessionStorage.setItem(INDEX_BROWSE_RETURN_KEY, JSON.stringify({
+    tab: bsActiveTab,
+    filters: {
+      ...bsActiveFilters,
+      priceMax: Number.isFinite(priceMax) ? priceMax : null,
+    },
+    search: document.getElementById('searchInput').value,
+    userLat: bsUserLat,
+    userLng: bsUserLng,
+    page: bsCurrentPage,
+    scrollY: window.scrollY,
+  }));
+}
+
+function takeIndexBrowseReturnState() {
+  const saved = sessionStorage.getItem(INDEX_BROWSE_RETURN_KEY);
+  sessionStorage.removeItem(INDEX_BROWSE_RETURN_KEY);
+  if (!saved) return null;
+
+  try {
+    const state = JSON.parse(saved);
+    if (!state || !['all', 'rent', 'sell'].includes(state.tab) || !state.filters) return null;
+    return state;
+  } catch {
+    return null;
+  }
+}
+
+function restoreIndexBrowseControls(state) {
+  bsActiveTab = state.tab;
+  document.getElementById('tabAll').classList.toggle('active', state.tab === 'all');
+  document.getElementById('tabRent').classList.toggle('active', state.tab === 'rent');
+  document.getElementById('tabSell').classList.toggle('active', state.tab === 'sell');
+  document.getElementById('filterGroupPriceType').style.display = state.tab === 'rent' ? '' : 'none';
+  document.getElementById('filterGroupCondition').style.display = state.tab === 'sell' ? '' : 'none';
+
+  bsActiveFilters = {
+    category: state.filters.category || '',
+    city: state.filters.city || '',
+    priceType: state.filters.priceType || '',
+    condition: state.filters.condition || '',
+    priceMin: Number(state.filters.priceMin) || 0,
+    priceMax: state.filters.priceMax == null ? Infinity : Number(state.filters.priceMax),
+  };
+  bsUserLat = Number.isFinite(state.userLat) ? state.userLat : null;
+  bsUserLng = Number.isFinite(state.userLng) ? state.userLng : null;
+
+  document.getElementById('searchInput').value = state.search || '';
+  document.getElementById('filterCity').value = bsActiveFilters.city;
+  document.getElementById('filterCondition').value = bsActiveFilters.condition;
+  document.getElementById('filterPriceMin').value = bsActiveFilters.priceMin || '';
+  document.getElementById('filterPriceMax').value =
+    bsActiveFilters.priceMax < Infinity ? bsActiveFilters.priceMax : '';
+  document.querySelectorAll('.price-type-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.type === bsActiveFilters.priceType);
+  });
+}
+
+async function restoreIndexBrowseState(state) {
+  restoreIndexBrowseControls(state);
+  await loadHomepage();
+
+  const categorySelect = document.getElementById('filterCategory');
+  categorySelect.value = bsActiveFilters.category;
+  bsSyncAreaCategoryFilter(bsActiveFilters.category);
+  bsRenderActiveFilterChips();
+  bsUpdateFilterBadge();
+
+  const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
+    typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
+  ) || document.getElementById('searchInput').value.trim();
+
+  if (hasAppliedFilters) {
+    const homeSection = document.getElementById('bsHomeSection');
+    if (homeSection) homeSection.style.display = 'none';
+    document.getElementById('productGrid').style.display = 'grid';
+    document.getElementById('productsTitle').textContent =
+      bsActiveFilters.category ||
+      (document.getElementById('searchInput').value.trim() ? 'Search Results' : 'All Products');
+    bsResetPagination();
+    await loadProducts(true);
+
+    const targetPage = Math.max(1, Number(state.page) || 1);
+    while (bsCurrentPage < targetPage && bsHasMore) {
+      const previousPage = bsCurrentPage;
+      await bsAppendNextBatch();
+      if (bsCurrentPage === previousPage) break;
+    }
+  }
+
+  requestAnimationFrame(() => window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0)));
+}
 
 // ── Product card HTML ─────────────────────────────────────────
 function productCardHTML(p) {
@@ -153,7 +249,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('fabListBtn')?.classList.add('visible');
   document.getElementById('navListBtn')?.classList.add('visible');
 })();
-  loadHomepage();
+  const returnState = takeIndexBrowseReturnState();
+  if (returnState) {
+    restoreIndexBrowseState(returnState);
+  } else {
+    loadHomepage();
+  }
 
   // Someone arriving here from a Google search result for
   // /category/<slug> (pure URL, no ?query) is served this exact file
@@ -161,7 +262,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // <head> telling us which category to show. Applies it using the
   // EXISTING bsEnterCategory() — same as a manual filter pick.
   // Unrelated to category card clicks, which are unchanged.
-  if (window.__OLR_CATEGORY__) {
+  if (!returnState && window.__OLR_CATEGORY__) {
     bsEnterCategory(window.__OLR_CATEGORY__);
   }
+});
+
+document.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest('button')) return;
+  const productLink = event.target.closest('a.product-card[href^="/product/"]');
+  if (productLink) saveIndexBrowseState();
+}, true);
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) sessionStorage.removeItem(INDEX_BROWSE_RETURN_KEY);
 });
