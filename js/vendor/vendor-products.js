@@ -240,7 +240,7 @@ function selectCondition(val) {
 // ── Does the currently-selected category use area pricing? ────
 function categoryUsesAreaPricing() {
   const cat = document.getElementById('modalCategory')?.value;
-  return !!(CATEGORIES[cat]?.uses_area_pricing);
+  return !!(CATEGORIES[cat]?.uses_area_pricing?.[currentListingType]);
 }
 
 // ── Pricing mode switch: rent/sell fields vs area-pricing fields
@@ -313,7 +313,7 @@ function setListingType(type) {
 function updateRentFields() {
   if (categoryUsesAreaPricing()) return; // area categories don't show rent fields at all
   const cat = document.getElementById('modalCategory').value;
-  const allowed = (CATEGORIES[cat]?.pricing_fields || ['per_day'])
+  const allowed = (CATEGORIES[cat]?.pricing_fields?.[currentListingType] || ['per_day'])
     .map(f => f.replace('per_', ''));
   ['hour', 'km', 'day', 'month'].forEach(field => {
     const wrap = document.getElementById(`rentWrap_${field}`);
@@ -583,7 +583,7 @@ function renderPreviewModal(productId) {
 
   const images = Array.isArray(p._fullImages) ? p._fullImages : (Array.isArray(p.images) ? p.images : []);
   const isSell = p.listing_type === 'sell';
-  const usesArea = !!p.total_price || !!p.price_per_area || CATEGORIES[p.category]?.uses_area_pricing;
+  const usesArea = !!p.total_price || !!p.price_per_area || !!(CATEGORIES[p.category]?.uses_area_pricing?.[p.listing_type || 'rent']);
   const safeName = escProductText(p.name);
 
   let imagesHtml = '';
@@ -1096,7 +1096,7 @@ async function openEditModal(productId) {
   setCategoryValue(p.category || '', p.category || 'Select category');
   setTimeout(() => setSubcategoryValue(p.subcategory || '', p.subcategory || 'Select subcategory'), 50);
 
-  const usesArea = !!(CATEGORIES[p.category]?.uses_area_pricing);
+  const usesArea = !!(CATEGORIES[p.category]?.uses_area_pricing?.[lt]);
 
   if (usesArea) {
     const av = document.getElementById('modalAreaValue');

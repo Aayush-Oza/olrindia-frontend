@@ -323,6 +323,21 @@ function renderPricing(p) {
     if (p.price_per_area) {
       ph += priceRow(`Per ${p.area_unit || 'unit'}`, `₹${p.price_per_area}`);
     }
+
+    // Fallback for listings created before area-pricing existed on this
+    // category — they only have the old sell/rent fields populated.
+    if (!p.total_price && !p.price_per_area) {
+      if (p.listing_type === 'sell') {
+        if (p.selling_price) ph += priceRow('Selling price', `₹${p.selling_price}`);
+        if (p.condition) ph += priceRow('Condition', p.condition);
+      } else {
+        if (p.rent_per_hour) ph += priceRow('Per hour', `₹${p.rent_per_hour}`);
+        if (p.rent_per_km) ph += priceRow('Per km', `₹${p.rent_per_km}`);
+        if (p.rent_per_day) ph += priceRow('Per day', `₹${p.rent_per_day}`);
+        if (p.rent_per_month) ph += priceRow('Per month', `₹${p.rent_per_month}`);
+        if (p.security_deposit) ph += priceRow('Security deposit', `₹${p.security_deposit}`, true);
+      }
+    }
   } else if (p.listing_type === 'sell') {
     if (p.selling_price) ph += priceRow('Selling price', `₹${p.selling_price}`);
     if (p.condition) ph += priceRow('Condition', p.condition);

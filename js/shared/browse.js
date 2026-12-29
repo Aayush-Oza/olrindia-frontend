@@ -72,6 +72,7 @@ let bsScrollObserver = null;
 let bsUserLat = null;
 let bsUserLng = null;
 let bsAreaCategories = new Set();
+let bsCategoryRentTypes = {}; // { "Car": ["day","km"], "Properties": ["day","month"], ... }
 
 // Set by page-specific file
 let cfg = {};
@@ -180,6 +181,21 @@ function bsSyncAreaCategoryFilter(category) {
   if (bsActiveTab === 'sell' && conditionGroup) {
     conditionGroup.style.display = isAreaCategory ? 'none' : '';
   }
+
+  // Only show the rate buttons (hour/km/day/month) a vendor could actually
+  // have filled in for this category — e.g. Car shows only Day/Km, no
+  // category selected shows all. Mirrors backend's rent_price_types.
+  if (!isAreaCategory) {
+    const allowed = category ? (bsCategoryRentTypes[category] || []) : null;
+    document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b => {
+      const show = !allowed || allowed.includes(b.dataset.type);
+      b.style.display = show ? '' : 'none';
+      if (!show && b.classList.contains('active')) {
+        b.classList.remove('active');
+        bsActiveFilters.priceType = '';
+      }
+    });
+  }
 }
 
 // ── Category dropdown ─────────────────────────────────────────
@@ -188,6 +204,9 @@ function bsPopulateCategoryDropdown(categories) {
     (categories || [])
       .filter(c => c.uses_area_pricing || c.name === 'Properties' || c.name === 'Warehouse & Storage')
       .map(c => c.name)
+  );
+  bsCategoryRentTypes = Object.fromEntries(
+    (categories || []).map(c => [c.name, c.rent_price_types || []])
   );
   // keep hidden select in sync for JS compatibility
   const sel = document.getElementById(cfg.filterCategoryId);
