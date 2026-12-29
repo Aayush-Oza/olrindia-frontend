@@ -69,17 +69,17 @@ function restoreIndexBrowseControls(state) {
 
 async function restoreIndexBrowseState(state) {
   restoreIndexBrowseControls(state);
-  await loadHomepage();
+
+  const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
+    typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
+  ) || document.getElementById('searchInput').value.trim();
+  await loadHomepage(Boolean(hasAppliedFilters));
 
   const categorySelect = document.getElementById('filterCategory');
   categorySelect.value = bsActiveFilters.category;
   bsSyncAreaCategoryFilter(bsActiveFilters.category);
   bsRenderActiveFilterChips();
   bsUpdateFilterBadge();
-
-  const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
-    typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
-  ) || document.getElementById('searchInput').value.trim();
 
   if (hasAppliedFilters) {
     const homeSection = document.getElementById('bsHomeSection');
@@ -164,21 +164,32 @@ async function loadProducts(reset = true) {
 }
 
 // ── Load homepage (passed to browseSharedInit) ────────────────
-async function loadHomepage() {
-  const { catGrid, homeProdGrid } = bsRenderHomepageShell();
+async function loadHomepage(skipFeaturedProducts = false) {
+  const { catGrid, homeProdGrid, homeSection } = bsRenderHomepageShell();
+  if (skipFeaturedProducts) {
+    homeSection.style.display = 'none';
+    document.getElementById('productGrid').style.display = 'grid';
+    document.getElementById('productsTitle').textContent =
+      bsActiveFilters.category ||
+      (document.getElementById('searchInput').value.trim() ? 'Search Results' : 'All Products');
+  }
 
   const [catData, prodData] = await Promise.all([
     apiRequest(`/products/categories?listing_type=${bsActiveTab}`, 'GET').catch(() => null),
-    apiRequest(`/products/public?page=1&per_page=${PAGE_INITIAL}&listing_type=${bsActiveTab}`, 'GET').catch(() => null),
+    skipFeaturedProducts
+      ? Promise.resolve(null)
+      : apiRequest(`/products/public?page=1&per_page=${PAGE_INITIAL}&listing_type=${bsActiveTab}`, 'GET').catch(() => null),
   ]);
+
+  bsRenderCatGrid(catGrid, catData?.categories, 'bsEnterCategory');
+  setTimeout(() => window.retranslateDynamic?.(), 600);
+  if (skipFeaturedProducts) return;
 
   bsHasMore       = prodData?.has_more ?? false;
   bsTotalProducts = prodData?.total    ?? 0;
   bsCurrentPage   = 1;
-  bsRenderCatGrid(catGrid, catData?.categories, 'bsEnterCategory');
   bsRenderHomeProdGrid(homeProdGrid, prodData?.products);
   if (bsHasMore) bsAttachSentinel();
-  setTimeout(() => window.retranslateDynamic?.(), 600);
 }
 
 // ── Wishlist (public: prompt login) ───────────────────────────
