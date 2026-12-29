@@ -88,11 +88,9 @@ async function loadVendorProfile(onLoaded) {
     listenToUnreadBadge();
   }
 }
-// Units where a per-unit rate is meaningful. "bigha" is excluded — its
-// size varies by state, so a "₹/bigha" rate would be misleading; bigha
-// listings must use total price only. Keep this in sync with the
-// backend's AREA_UNITS_WITH_RATE.
-const AREA_UNITS_WITH_RATE = ['sqft', 'sqyd', 'sqm', 'acre', 'guntha'];
+// Keep in sync with the backend's AREA_UNITS_WITH_RATE. Rates are entered
+// for the selected unit and are not converted between area units.
+const AREA_UNITS_WITH_RATE = ['sqft', 'sqyd', 'sqm', 'acre', 'bigha', 'guntha'];
 
 // ── Load categories ───────────────────────────────────────────
 async function loadCategories() {
@@ -152,9 +150,7 @@ function setAreaUnitValue(val, label) {
   updatePricePerAreaAvailability(val);
 }
 
-// bigha (and any future unit outside AREA_UNITS_WITH_RATE) doesn't support
-// a per-unit rate — disable that field and push the vendor toward total
-// price instead, rather than letting them type a rate we'll reject.
+// Disable the per-unit rate only for units the backend doesn't support.
 function updatePricePerAreaAvailability(areaUnit) {
   const ppaInput = document.getElementById('modalPricePerArea');
   const ppaWrap = document.getElementById('pricePerAreaWrap');
@@ -170,7 +166,7 @@ function updatePricePerAreaAvailability(areaUnit) {
   if (hint) {
     hint.textContent = rateAllowed
       ? ''
-      : `A per-unit rate isn't available for "${areaUnit}" since its size varies by state — please use total price.`;
+      : `A per-unit rate isn't available for "${areaUnit}" — please use total price.`;
   }
 }
 
