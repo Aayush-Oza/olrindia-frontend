@@ -68,40 +68,45 @@ function restoreIndexBrowseControls(state) {
 }
 
 async function restoreIndexBrowseState(state) {
-  restoreIndexBrowseControls(state);
+  const targetY = Math.max(0, Number(state.scrollY) || 0);
+  try {
+    restoreIndexBrowseControls(state);
 
-  const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
-    typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
-  ) || document.getElementById('searchInput').value.trim();
-  await loadHomepage(Boolean(hasAppliedFilters));
+    const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
+      typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
+    ) || document.getElementById('searchInput').value.trim();
+    await loadHomepage(Boolean(hasAppliedFilters));
 
-  const categorySelect = document.getElementById('filterCategory');
-  categorySelect.value = bsActiveFilters.category;
-  bsSyncAreaCategoryFilter(bsActiveFilters.category);
-  bsRenderActiveFilterChips();
-  bsUpdateFilterBadge();
+    const categorySelect = document.getElementById('filterCategory');
+    categorySelect.value = bsActiveFilters.category;
+    bsSyncAreaCategoryFilter(bsActiveFilters.category);
+    bsRenderActiveFilterChips();
+    bsUpdateFilterBadge();
 
-  if (hasAppliedFilters) {
-    const homeSection = document.getElementById('bsHomeSection');
-    if (homeSection) homeSection.style.display = 'none';
-    document.getElementById('productGrid').style.display = 'grid';
-    document.getElementById('productsTitle').textContent =
-      bsActiveFilters.category ||
-      (document.getElementById('searchInput').value.trim() ? 'Search Results' : 'All Products');
-    bsResetPagination();
-    await loadProducts(true);
+    if (hasAppliedFilters) {
+      const homeSection = document.getElementById('bsHomeSection');
+      if (homeSection) homeSection.style.display = 'none';
+      document.getElementById('productGrid').style.display = 'grid';
+      document.getElementById('productsTitle').textContent =
+        bsActiveFilters.category ||
+        (document.getElementById('searchInput').value.trim() ? 'Search Results' : 'All Products');
+      bsResetPagination();
+      await loadProducts(true);
+    }
+
+    const targetPage = Math.max(1, Number(state.page) || 1);
+    while (bsCurrentPage < targetPage && bsHasMore) {
+      const previousPage = bsCurrentPage;
+      await bsAppendNextBatch();
+      if (bsCurrentPage === previousPage) break;
+    }
+  } finally {
+    window.scrollTo(0, targetY);
+    history.scrollRestoration = 'auto';
+    requestAnimationFrame(() =>
+      document.documentElement.classList.remove('index-browse-restoring')
+    );
   }
-
-  const targetPage = Math.max(1, Number(state.page) || 1);
-  while (bsCurrentPage < targetPage && bsHasMore) {
-    const previousPage = bsCurrentPage;
-    await bsAppendNextBatch();
-    if (bsCurrentPage === previousPage) break;
-  }
-
-  requestAnimationFrame(() => requestAnimationFrame(() =>
-    window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0))
-  ));
 }
 
 // ── Product card HTML ─────────────────────────────────────────
@@ -266,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (returnState) {
     restoreIndexBrowseState(returnState);
   } else {
+    document.documentElement.classList.remove('index-browse-restoring');
     loadHomepage();
   }
 
