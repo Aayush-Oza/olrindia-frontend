@@ -88,16 +88,18 @@ async function restoreUserBrowseState(state) {
       (document.getElementById('searchInput').value.trim() ? 'Search Results' : 'All Products');
     bsResetPagination();
     await loadProducts(true);
-
-    const targetPage = Math.max(1, Number(state.page) || 1);
-    while (bsCurrentPage < targetPage && bsHasMore) {
-      const previousPage = bsCurrentPage;
-      await bsAppendNextBatch();
-      if (bsCurrentPage === previousPage) break;
-    }
   }
 
-  requestAnimationFrame(() => window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0)));
+  const targetPage = Math.max(1, Number(state.page) || 1);
+  while (bsCurrentPage < targetPage && bsHasMore) {
+    const previousPage = bsCurrentPage;
+    await bsAppendNextBatch();
+    if (bsCurrentPage === previousPage) break;
+  }
+
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0))
+  ));
 }
 
 // ── Product card HTML ─────────────────────────────────────────

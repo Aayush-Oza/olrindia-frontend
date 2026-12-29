@@ -3,6 +3,103 @@
    Requires: browse.js, vendor-nav.js
    ============================================================ */
 
+const VENDOR_BROWSE_RETURN_KEY = 'olr_vendor_browse_return';
+
+function saveVendorBrowseState() {
+  sessionStorage.setItem(VENDOR_BROWSE_RETURN_KEY, JSON.stringify({
+    tab: bsActiveTab,
+    filters: {
+      ...bsActiveFilters,
+      priceMax: Number.isFinite(bsActiveFilters.priceMax) ? bsActiveFilters.priceMax : null,
+    },
+    search: document.getElementById('vsSearchInput').value,
+    userLat: bsUserLat,
+    userLng: bsUserLng,
+    page: bsCurrentPage,
+    scrollY: window.scrollY,
+  }));
+}
+
+function takeVendorBrowseReturnState() {
+  const saved = sessionStorage.getItem(VENDOR_BROWSE_RETURN_KEY);
+  sessionStorage.removeItem(VENDOR_BROWSE_RETURN_KEY);
+  if (!saved) return null;
+
+  try {
+    const state = JSON.parse(saved);
+    if (!state || !['all', 'rent', 'sell'].includes(state.tab) || !state.filters) return null;
+    return state;
+  } catch {
+    return null;
+  }
+}
+
+function restoreVendorBrowseControls(state) {
+  bsActiveTab = state.tab;
+  document.getElementById('tabAll').classList.toggle('active', state.tab === 'all');
+  document.getElementById('tabRent').classList.toggle('active', state.tab === 'rent');
+  document.getElementById('tabSell').classList.toggle('active', state.tab === 'sell');
+  document.getElementById('vsFilterGroupPriceType').style.display = state.tab === 'rent' ? '' : 'none';
+  document.getElementById('vsFilterGroupCondition').style.display = state.tab === 'sell' ? '' : 'none';
+
+  bsActiveFilters = {
+    category: state.filters.category || '',
+    city: state.filters.city || '',
+    priceType: state.filters.priceType || '',
+    condition: state.filters.condition || '',
+    priceMin: Number(state.filters.priceMin) || 0,
+    priceMax: state.filters.priceMax == null ? Infinity : Number(state.filters.priceMax),
+  };
+  bsUserLat = Number.isFinite(state.userLat) ? state.userLat : null;
+  bsUserLng = Number.isFinite(state.userLng) ? state.userLng : null;
+
+  document.getElementById('vsSearchInput').value = state.search || '';
+  document.getElementById('vsFilterCity').value = bsActiveFilters.city;
+  document.getElementById('vsFilterCondition').value = bsActiveFilters.condition;
+  document.getElementById('vsFilterPriceMin').value = bsActiveFilters.priceMin || '';
+  document.getElementById('vsFilterPriceMax').value =
+    bsActiveFilters.priceMax < Infinity ? bsActiveFilters.priceMax : '';
+  document.querySelectorAll('.price-type-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.type === bsActiveFilters.priceType);
+  });
+}
+
+async function restoreVendorBrowseState(state) {
+  restoreVendorBrowseControls(state);
+  await vsLoadHomepage();
+
+  document.getElementById('filterCategory').value = bsActiveFilters.category;
+  bsSyncAreaCategoryFilter(bsActiveFilters.category);
+  bsRenderActiveFilterChips();
+  bsUpdateFilterBadge();
+
+  const hasAppliedFilters = Object.values(bsActiveFilters).some(value =>
+    typeof value === 'string' ? value !== '' : value !== 0 && value !== Infinity
+  ) || document.getElementById('vsSearchInput').value.trim();
+
+  if (hasAppliedFilters) {
+    const homeSection = document.getElementById('bsHomeSection');
+    if (homeSection) homeSection.style.display = 'none';
+    document.getElementById('vsProductGrid').style.display = 'grid';
+    document.getElementById('vsProductsTitle').textContent =
+      bsActiveFilters.category ||
+      (document.getElementById('vsSearchInput').value.trim() ? 'Search Results' : 'All Products');
+    bsResetPagination();
+    await vsLoadProducts(true);
+  }
+
+  const targetPage = Math.max(1, Number(state.page) || 1);
+  while (bsCurrentPage < targetPage && bsHasMore) {
+    const previousPage = bsCurrentPage;
+    await bsAppendNextBatch();
+    if (bsCurrentPage === previousPage) break;
+  }
+
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    window.scrollTo(0, Math.max(0, Number(state.scrollY) || 0))
+  ));
+}
+
 // ── Vendor product card ───────────────────────────────────────
 function vsProductCardHTML(p) {
   const img = p.image1
@@ -128,5 +225,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   );
 
-  vsLoadHomepage();
+  const returnState = takeVendorBrowseReturnState();
+  if (returnState) await restoreVendorBrowseState(returnState);
+  else vsLoadHomepage();
 });
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) sessionStorage.removeItem(VENDOR_BROWSE_RETURN_KEY);
+});
+
+document.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!(event.target instanceof Element) || event.target.closest('button')) return;
+  const productLink = event.target.closest('a.product-card[href^="/product/"]');
+  if (productLink) saveVendorBrowseState();
+}, true);
