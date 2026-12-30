@@ -50,10 +50,10 @@ function renderUsers(users, reset = true) {
   const rows = users.map(u => `<tr>
     <td><strong>${u.name}</strong></td>
     <td>${u.email}</td>
-    <td>${u.mobile || '—'}</td>
-    <td>${u.city   || '—'}</td>
-    <td>${u.area   || '—'}</td>
-    <td>${u.state  || '—'}</td>
+    <td>${u.mobile || '-'}</td>
+    <td>${u.city   || '-'}</td>
+    <td>${u.area   || '-'}</td>
+    <td>${u.state  || '-'}</td>
     <td>${u.created_at}</td>
   </tr>`).join('');
 
@@ -61,10 +61,10 @@ function renderUsers(users, reset = true) {
     <div class="admin-row-card-top">
       <div><strong>${u.name}</strong><small>${u.email}</small></div>
     </div>
-    <div class="admin-row-card-meta"><label>Mobile</label><span>${u.mobile || '—'}</span></div>
-    <div class="admin-row-card-meta"><label>City</label><span>${u.city || '—'}</span></div>
-    <div class="admin-row-card-meta"><label>Area</label><span>${u.area || '—'}</span></div>
-    <div class="admin-row-card-meta"><label>State</label><span>${u.state || '—'}</span></div>
+    <div class="admin-row-card-meta"><label>Mobile</label><span>${u.mobile || '-'}</span></div>
+    <div class="admin-row-card-meta"><label>City</label><span>${u.city || '-'}</span></div>
+    <div class="admin-row-card-meta"><label>Area</label><span>${u.area || '-'}</span></div>
+    <div class="admin-row-card-meta"><label>State</label><span>${u.state || '-'}</span></div>
     <div class="admin-row-card-meta"><label>Joined</label><span>${u.created_at}</span></div>
   </div>`).join('');
 

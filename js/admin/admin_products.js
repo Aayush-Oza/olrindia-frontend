@@ -118,7 +118,7 @@ function renderProducts(products, reset = true) {
         </a>
       </td>
       <td>${p.vendor_name}</td>
-      <td>${p.city || '—'}</td>
+      <td>${p.city || '-'}</td>
       <td>${p.active
         ? '<span style="color:var(--c-success);font-weight:600;">Live</span>'
         : '<span style="color:var(--c-error);font-weight:600;">Inactive</span>'
@@ -144,7 +144,7 @@ function renderProducts(products, reset = true) {
         </a>
       </div>
       <div class="admin-row-card-meta"><label>Vendor</label><span>${p.vendor_name}</span></div>
-      <div class="admin-row-card-meta"><label>City</label><span>${p.city || '—'}</span></div>
+      <div class="admin-row-card-meta"><label>City</label><span>${p.city || '-'}</span></div>
       <div class="admin-row-card-meta"><label>Status</label><span>${p.active ? 'Live' : 'Inactive'}</span></div>
       <div class="admin-row-card-actions">
         <button class="admin-action-btn danger" data-action="remove-product" data-id="${p.id}" data-slug="${p.slug}">Remove</button>

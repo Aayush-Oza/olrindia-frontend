@@ -59,7 +59,7 @@ function renderPlanUsageStrip() {
   const used = v.active_product_count ?? 0;
   const limit = v.max_active_posts;
   if (limit === null || limit === undefined) {
-    text.textContent = `${used} active listing${used !== 1 ? 's' : ''} — unlimited on your plan`;
+    text.textContent = `${used} active listing${used !== 1 ? 's' : ''} - unlimited on your plan`;
     fill.style.width = '8%';
     fill.classList.remove('danger');
   } else {
@@ -166,7 +166,7 @@ function updatePricePerAreaAvailability(areaUnit) {
   if (hint) {
     hint.textContent = rateAllowed
       ? ''
-      : `A per-unit rate isn't available for "${areaUnit}" — please use total price.`;
+      : `A per-unit rate isn't available for "${areaUnit}" - please use total price.`;
   }
 }
 
@@ -245,7 +245,7 @@ function categoryUsesAreaPricing() {
 
 // ── Pricing mode switch: rent/sell fields vs area-pricing fields
 // Properties & Warehouse & Storage listings never use rent_per_X
-// or selling_price — they always use area_value / area_unit /
+// or selling_price - they always use area_value / area_unit /
 // price_per_area / total_price instead, regardless of the
 // Rent/Sell toggle (which stays visible just to label the listing).
 function updatePricingMode() {
@@ -421,7 +421,7 @@ function updateStats() {
 
 function priceLine(p) {
   // Properties / Warehouse & Storage: always show total price, with the
-  // per-area rate as context — both are vendor-entered, never calculated.
+  // per-area rate as context - both are vendor-entered, never calculated.
   if (p.total_price) {
     const unitStr = (p.area_value && p.area_unit) ? ` (${p.area_value} ${p.area_unit})` : '';
     const rateStr = p.price_per_area ? ` <span>· ₹${Number(p.price_per_area).toLocaleString('en-IN')}/${p.area_unit || 'unit'}</span>` : '';
@@ -499,7 +499,7 @@ function renderProducts() {
 
     const expiredBanner = p.deactivated_by === 'plan_expired' ? `
       <div style="background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:10px 12px;border-radius:6px;margin:8px 0;font-size:13px;">
-        <strong>Hidden — Plan Expired</strong><br>
+        <strong>Hidden - Plan Expired</strong><br>
         Renew your plan to bring this listing back live.
         <button onclick="event.stopPropagation();openUpgradeModal()" style="margin-top:6px;display:block;background:#f97316;color:#fff;border:none;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;">Renew Plan</button>
       </div>` : '';
@@ -645,7 +645,7 @@ function renderPreviewModal(productId) {
     <div style="background:#fff7ed;border:1px solid #f97316;color:#9a3412;padding:12px 14px;border-radius:6px;margin:14px 0 0;font-size:13px;">
       <strong>Removed by Admin</strong><br>
       Reason: ${escProductText(p.strike_reason || 'Policy violation')}<br>
-      <strong>${p.edit_days_remaining ?? 0} day(s) left</strong> — edit to bring it back live, or it will be permanently deleted.
+      <strong>${p.edit_days_remaining ?? 0} day(s) left</strong> - edit to bring it back live, or it will be permanently deleted.
     </div>` : '';
 
   body.innerHTML = `
@@ -854,7 +854,7 @@ function removePhotoSlot(idx) {
   const slot = photoSlots[idx];
   if (!slot) return;
 
-  // Backend blocks deletion of the last image — enforce same rule on frontend
+  // Backend blocks deletion of the last image - enforce same rule on frontend
   if (usedSlotCount() <= 1) {
     toastError('At least one image is required. Upload a new image before removing this one.');
     return;
@@ -881,7 +881,7 @@ async function addPhotos(files) {
   if (available <= 0) { toastError('You already have 5 photos. Remove one to add more.'); return; }
   const batch = toAdd.slice(0, available);
   if (toAdd.length > available)
-    toastError(`Only ${available} slot${available > 1 ? 's' : ''} remaining — extra photos skipped.`);
+    toastError(`Only ${available} slot${available > 1 ? 's' : ''} remaining - extra photos skipped.`);
   for (const file of batch) {
     const slotIdx = firstEmptySlot();
     if (slotIdx === -1) break;
@@ -949,7 +949,7 @@ function clearAllFieldErrors() {
   document.querySelectorAll('.field-error.visible, .field-error-block.visible').forEach(e => e.classList.remove('visible'));
 }
 
-// ── FIX 2: Validate form — location required for both add & edit ──
+// ── FIX 2: Validate form - location required for both add & edit ──
 function validateProductForm(form, isAdd) {
   clearAllFieldErrors();
   let valid = true;
@@ -980,7 +980,7 @@ function validateProductForm(form, isAdd) {
   if (usesArea) {
     // Properties / Warehouse & Storage: area + area unit are always
     // required. Of price-per-unit-area and total price, AT LEAST ONE is
-    // required — not both — so the vendor only fills in whichever number
+    // required - not both - so the vendor only fills in whichever number
     // they actually know. No auto-calculation, no unit conversion.
     const areaValue = document.getElementById('modalAreaValue')?.value.trim();
     const areaUnit = document.getElementById('modalAreaUnit')?.value;
@@ -1090,7 +1090,7 @@ async function openEditModal(productId) {
   document.getElementById('modalLat').value = p.latitude || '';
   document.getElementById('modalLng').value = p.longitude || '';
 
-  // Set category and subcategory via custom dropdowns first — this also
+  // Set category and subcategory via custom dropdowns first - this also
   // flips rentFieldsSection/sellFieldsSection/areaPricingSection visibility
   // via updatePricingMode(), so it must happen before we fill in values.
   setCategoryValue(p.category || '', p.category || 'Select category');
@@ -1183,7 +1183,7 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
     fd.append('longitude', lng || '');
 
     if (usesArea) {
-      // Properties / Warehouse & Storage — area + price-per-area + total
+      // Properties / Warehouse & Storage - area + price-per-area + total
       // price, all vendor-entered, no rent/sell fields at all.
       fd.append('area_value', document.getElementById('modalAreaValue').value.trim());
       fd.append('area_unit', document.getElementById('modalAreaUnit').value);
@@ -1242,7 +1242,7 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
     const city = form.querySelector('[name="city"]').value.trim();
     const state = form.querySelector('[name="state"]').value.trim();
 
-    // FIX 2: Only send location fields if they have a value — never send null
+    // FIX 2: Only send location fields if they have a value - never send null
     // for pincode/lat/lng as backend requires at least one to always exist.
     // Omitting them means the backend keeps the existing stored values.
     const data = {
@@ -1284,7 +1284,7 @@ document.getElementById('productForm')?.addEventListener('submit', async e => {
       data.condition = cond === '' ? null : cond;
     }
 
-    // Strip undefined keys — don't send fields we're not changing
+    // Strip undefined keys - don't send fields we're not changing
     Object.keys(data).forEach(k => data[k] === undefined && delete data[k]);
 
     const hasNewPhotos = photoSlots.some(s => s?.file);
@@ -1386,7 +1386,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById(id)?.addEventListener('input', () => clearFieldError(id, errMap[id]));
   });
 
-  // Custom dropdown toggle — category, subcategory & area unit
+  // Custom dropdown toggle - category, subcategory & area unit
   document.addEventListener('click', e => {
     const catBtn = document.getElementById('modalCategoryBtn');
     const catDD = document.getElementById('modalCategoryDropdown');

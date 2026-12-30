@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════
-   FOOTER — exact hero gradient, pure white text
+   FOOTER - exact hero gradient, pure white text
    ══════════════════════════════════════════════════════ */
 
 /* ── Hide Google Translate native UI ── */
@@ -84,7 +84,7 @@ body { top: 0 !important; }
   flex-wrap: wrap;
 }
 
-/* ── LOGO — natural size, no stretching ── */
+/* ── LOGO - natural size, no stretching ── */
 .footer-logo {
   display: inline-flex;
   align-items: center;
@@ -95,7 +95,7 @@ body { top: 0 !important; }
   box-shadow: 0 4px 16px rgba(0,0,0,0.18);
   text-decoration: none !important;
   flex-shrink: 0;
-  /* NO align-self: stretch — logo stays its natural height */
+  /* NO align-self: stretch - logo stays its natural height */
 }
 .footer-logo img {
   height: 78px;
@@ -104,12 +104,12 @@ body { top: 0 !important; }
   object-fit: contain;
 }
 
-/* ── APP SECTION — compact fixed width ── */
+/* ── APP SECTION - compact fixed width ── */
 .footer-app-section {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  width: 148px;   /* compact — fits SCAN TO DOWNLOAD in one line at 9px */
+  width: 148px;   /* compact - fits SCAN TO DOWNLOAD in one line at 9px */
 }
 
 /* ── Google Play Button ── */

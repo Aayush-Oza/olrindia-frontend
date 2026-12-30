@@ -24,11 +24,11 @@
      any category (including ones not explicitly listed before)
      gets a color, and nothing needs to be kept in sync with the
      category list.
-   · ADDITION: bsNavigateToCategory() — a new, separate function
+   · ADDITION: bsNavigateToCategory() - a new, separate function
      for navigating to a real /category/<slug> URL. Only used by
      index.js (public homepage), which now passes it as the click
      handler name to bsRenderCatGrid() instead of 'bsEnterCategory'.
-     user/browse.js and vendor-browse.js are UNCHANGED — they still
+     user/browse.js and vendor-browse.js are UNCHANGED - they still
      pass 'bsEnterCategory', so their category cards keep filtering
      in-place exactly as before. bsEnterCategory() itself is not
      modified at all.
@@ -43,7 +43,7 @@
      listing can be either and still uses area pricing either way.
      NOTE: this assumes the public products API's price_label for
      an area-priced listing is a full phrase like "total (...)" or
-     "per sqft" — i.e. the same convention as Product.to_dict_card()
+     "per sqft" - i.e. the same convention as Product.to_dict_card()
      in models/vendor.py. If the public endpoint serializes these
      listings differently, this function's detection (checking for
      "total" / "per " in price_label) needs to match that instead.
@@ -154,7 +154,7 @@ function bsResetPriceHint() {
 // The custom dropdown (#filterCategoryDropdown / #filterCategoryLabel)
 // is a separate visual layer from the hidden <select> that actually
 // holds the filter value. Clearing the <select> alone leaves the
-// filter sheet showing the old category label — this keeps both in sync.
+// filter sheet showing the old category label - this keeps both in sync.
 function bsResetCategoryDropdownUI() {
   const label = document.getElementById('filterCategoryLabel');
   if (label) label.textContent = 'All categories';
@@ -183,7 +183,7 @@ function bsSyncAreaCategoryFilter(category) {
   }
 
   // Only show the rate buttons (hour/km/day/month) a vendor could actually
-  // have filled in for this category — e.g. Car shows only Day/Km, no
+  // have filled in for this category - e.g. Car shows only Day/Km, no
   // category selected shows all. Mirrors backend's rent_price_types.
   if (!isAreaCategory) {
     const allowed = category ? (bsCategoryRentTypes[category] || []) : null;
@@ -286,7 +286,7 @@ function bsPopulateCategoryDropdown(categories) {
     });
   });
 
-  // close on outside click — bind exactly once, not on every repopulate
+  // close on outside click - bind exactly once, not on every repopulate
   if (!_catDropdownOutsideClickBound) {
     document.addEventListener('click', e => {
       const dd = document.getElementById('filterCategoryDropdown');
@@ -328,7 +328,7 @@ function bsBuildParams(page, perPage) {
     if (bsActiveFilters.priceMin > 0) params.set('price_min', bsActiveFilters.priceMin);
     if (bsActiveFilters.priceMax < Infinity) params.set('price_max', bsActiveFilters.priceMax);
   } else {
-    // "all" tab — price range now also enforced server-side (see public.py)
+    // "all" tab - price range now also enforced server-side (see public.py)
     if (bsActiveFilters.priceMin > 0) params.set('price_min', bsActiveFilters.priceMin);
     if (bsActiveFilters.priceMax < Infinity) params.set('price_max', bsActiveFilters.priceMax);
   }
@@ -413,7 +413,7 @@ function bsAttachSentinel() {
 
 // ── Price label ───────────────────────────────────────────────
 // Area-priced listings (Properties / Warehouse & Storage) carry a full
-// phrase in price_label — "total (5 bigha)" or "per sqft" — instead of a
+// phrase in price_label - "total (5 bigha)" or "per sqft" - instead of a
 // short rate word like "day"/"hour". Detect that and render without the
 // "/ " separator used for normal rent rates, since the phrase already
 // reads correctly on its own. This check is independent of listing_type:
@@ -567,7 +567,7 @@ function bsEnterCategory(cat) {
 // ── Navigate to a real, indexable /category/<slug> URL ─────────
 // Used ONLY by index.js (public homepage), which passes this function's
 // name ('bsNavigateToCategory') to bsRenderCatGrid() instead of
-// 'bsEnterCategory'. This does NOT replace or modify bsEnterCategory —
+// 'bsEnterCategory'. This does NOT replace or modify bsEnterCategory -
 // user/browse.js and vendor-browse.js still use that one, unchanged,
 // so their category cards keep filtering in-place exactly as before.
 // Slug logic matches Python's slugify() in seo_bp.py / generate_sitemap.py
@@ -659,7 +659,7 @@ function bsRenderCatGrid(catGrid, categories, onCatClick) {
 
   // Colors are no longer tied to specific category names. Instead,
   // each card gets a color from this palette based on its position
-  // in the full category list (index % palette.length) — so whatever
+  // in the full category list (index % palette.length) - so whatever
   // categories happen to have live products, the colors just cycle
   // through in order. Nothing to keep in sync when categories change.
   const CAT_COLOR_PALETTE = [
@@ -934,7 +934,7 @@ function _initCityAutocomplete() {
     }
 
     // BUG FIX: typing manually after a dropdown pick (or GPS fill)
-    // must invalidate the previously stored coordinates — otherwise
+    // must invalidate the previously stored coordinates - otherwise
     // "Apply" would filter by the old place's lat/lng while showing
     // whatever text the user just typed.
     bsUserLat = null;

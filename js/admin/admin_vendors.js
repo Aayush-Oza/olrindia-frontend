@@ -114,7 +114,7 @@ function renderVendors(vendors, reset = true) {
       <td><strong>${v.name}</strong></td>
       <td>${v.email}</td>
       <td>${v.mobile}</td>
-      <td>${v.city || '—'}</td>
+      <td>${v.city || '-'}</td>
       <td>${v.plan}</td>
       <td>${strikeBadge(v.strike_count)}</td>
       <td>${statusBadge(v.active)}</td>
@@ -127,7 +127,7 @@ function renderVendors(vendors, reset = true) {
         <div><strong>${v.name}</strong><small>${v.email}</small></div>
       </div>
       <div class="admin-row-card-meta"><label>Mobile</label><span>${v.mobile}</span></div>
-      <div class="admin-row-card-meta"><label>City</label><span>${v.city || '—'}</span></div>
+      <div class="admin-row-card-meta"><label>City</label><span>${v.city || '-'}</span></div>
       <div class="admin-row-card-meta"><label>Plan</label><span>${v.plan}</span></div>
       <div class="admin-row-card-meta"><label>Strikes</label><span>${strikeBadge(v.strike_count)}</span></div>
       <div class="admin-row-card-meta"><label>Status</label><span>${statusBadge(v.active)}</span></div>

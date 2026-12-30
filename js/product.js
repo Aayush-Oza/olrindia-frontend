@@ -211,7 +211,7 @@ async function startChat() {
     return;
   }
   
-  // ── DISCLAIMER DISABLED — uncomment below 3 lines to enable chat disclaimer popup ──
+  // ── DISCLAIMER DISABLED - uncomment below 3 lines to enable chat disclaimer popup ──
   // 3. Disclaimer check (first time only - local flag prevents double-show)
   //if (!chatDisclaimerSeen && profileRes.success && !profileRes.user.chat_disclaimer_seen) {
     //showChatDisclaimer(() => startChat());
@@ -325,7 +325,7 @@ function renderPricing(p) {
     }
 
     // Fallback for listings created before area-pricing existed on this
-    // category — they only have the old sell/rent fields populated.
+    // category - they only have the old sell/rent fields populated.
     if (!p.total_price && !p.price_per_area) {
       if (p.listing_type === 'sell') {
         if (p.selling_price) ph += priceRow('Selling price', `₹${p.selling_price}`);
