@@ -78,6 +78,7 @@ function renderCTA(loggedIn) {
 let currentProduct = null;
 let currentVendor = null;
 let isWished = false;
+const relatedWishedIds = new Set();
 
 function toggleProductWish() {
   if (!isLoggedIn()) { window.location.href = '/user/login'; return; }
@@ -386,6 +387,7 @@ async function loadRelatedProducts(category, listingType, excludeId) {
   const section = document.getElementById('relatedProductsSection');
   if (!section) return;
   try {
+    await loadRelatedWishStatus();
     const res = await apiRequest(
       `/products/public?category=${encodeURIComponent(category)}&listing_type=${listingType}&per_page=5`,
       'GET'
@@ -413,6 +415,57 @@ async function loadRelatedProducts(category, listingType, excludeId) {
   }
 }
 
+async function loadRelatedWishStatus() {
+  if (!isLoggedIn() || sessionStorage.getItem('olr_vendor')) return;
+  const res = await apiRequest('/auth/user/wishlist', 'GET');
+  if (res.success) {
+    res.wishlist.forEach(w => relatedWishedIds.add(w.product_id));
+  }
+}
+
+async function toggleRelatedWish(btn, productId) {
+  if (!isLoggedIn()) { window.location.href = '/user/login'; return; }
+  if (sessionStorage.getItem('olr_vendor')) {
+    toastError("Vendors can't use wishlist. Log in with a user account.");
+    return;
+  }
+
+  const wasWished = relatedWishedIds.has(productId);
+
+  // optimistic update
+  if (wasWished) {
+    relatedWishedIds.delete(productId);
+    btn.classList.remove('active');
+    btn.textContent = '♡';
+  } else {
+    relatedWishedIds.add(productId);
+    btn.classList.add('active');
+    btn.textContent = '♥';
+  }
+
+  try {
+    if (wasWished) {
+      const res = await apiRequest(`/auth/user/wishlist/${productId}`, 'DELETE');
+      toastInfo(res.success ? 'Removed from wishlist.' : 'Removed from wishlist.');
+    } else {
+      const res = await apiRequest('/auth/user/wishlist', 'POST', { product_id: productId });
+      toastSuccess(res.success ? 'Added to wishlist!' : 'Added to wishlist!');
+    }
+  } catch {
+    // rollback on failure
+    if (wasWished) {
+      relatedWishedIds.add(productId);
+      btn.classList.add('active');
+      btn.textContent = '♥';
+    } else {
+      relatedWishedIds.delete(productId);
+      btn.classList.remove('active');
+      btn.textContent = '♡';
+    }
+    toastError('Failed to update wishlist.');
+  }
+}
+
 function buildRelatedCard(p, listingType) {
   const imgHtml = p.image1
     ? `<div class="product-img" style="background-image:url('${p.image1}')"></div>`
@@ -424,32 +477,39 @@ function buildRelatedCard(p, listingType) {
       ? `<span class="vendor-badge badge-growth">✓ Verified</span>`
       : '';
 
-    const priceHtml = p.price_val
-    ? `<div class="product-price">${bsBuildPriceLabel(p)}</div>`
+  const conditionTag = (listingType === 'sell' && p.condition)
+    ? `<span class="product-condition">${bsConditionLabel(p.condition)}</span>`
     : '';
 
-  const locHtml = (p.city || p.vendor_city)
-    ? `<div class="product-loc">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Z"
-            stroke="currentColor" stroke-width="1.8"/>
-          <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/>
-        </svg>
-        ${p.city || p.vendor_city}
-      </div>` : '';
+  const distanceTag = (p.distance_km != null)
+    ? `<span class="product-distance">${p.distance_km} km away</span>`
+    : '';
+
+  const wished = relatedWishedIds.has(p.id);
+  const showWishBtn = !sessionStorage.getItem('olr_vendor') && !isAdminView;
+
+  const wishBtnHtml = showWishBtn
+    ? `<button class="product-wish-btn ${wished ? 'active' : ''}"
+         onclick="event.preventDefault();event.stopPropagation();toggleRelatedWish(this,${p.id})"
+         title="Save to wishlist">${wished ? '♥' : '♡'}</button>`
+    : '';
 
   return `
     <a class="product-card" href="/product/${p.share_slug}">
-      <div style="position:relative;">
-        ${imgHtml}
-        ${badgeHtml}
-      </div>
+      ${imgHtml}${badgeHtml}
+      ${wishBtnHtml}
       <div class="product-body">
         <div class="product-cat">${p.category || ''}</div>
         <div class="product-title">${p.name}</div>
         <div class="product-bottom">
-          ${priceHtml}
-          ${locHtml}
+          <div class="product-price">${bsBuildPriceLabel(p)}</div>
+          <div class="product-loc">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Z" stroke="currentColor" stroke-width="2"/></svg>
+            ${p.city || p.vendor_city || ''}
+          </div>
+        </div>
+        <div class="listing-type-chip ${listingType === 'sell' ? 'chip-sell' : 'chip-rent'}">
+          ${listingType === 'sell' ? 'FOR SALE' : 'FOR RENT'}
         </div>
       </div>
     </a>`;
