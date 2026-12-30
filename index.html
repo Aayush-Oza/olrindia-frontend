@@ -535,7 +535,7 @@
       <h2 id="authTitle">Log in</h2>
       <p id="authSub">Choose how you'd like to log in</p>
       <div class="auth-choices">
-        <a id="authUser" href="/user/login" class="auth-choice auth-choice-user">
+        <a id="authUser" href="/user/login" onclick="event.preventDefault(); window.location.replace('/user/login');" class="auth-choice auth-choice-user">
           <div class="auth-choice-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
               <path d="M4 21v-1a7 7 0 0 1 14 0v1" stroke="white" stroke-width="1.8" stroke-linecap="round" />
@@ -672,7 +672,7 @@
   </footer>
 
   <script src="js/footer.js?v=37"></script>
-  <button class="fab-list-btn" id="fabListBtn" onclick="window.location.href='/vendor/login'">
+  <button class="fab-list-btn" id="fabListBtn" onclick="window.location.replace('/vendor/login')">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
       <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
     </svg>
