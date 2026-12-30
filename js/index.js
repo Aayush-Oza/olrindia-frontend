@@ -134,7 +134,7 @@ function productCardHTML(p) {
     ${img}${badge}
     <button class="product-wish-btn" onclick="event.preventDefault();event.stopPropagation();handleWish(this,${p.id})" title="Save to wishlist">♡</button>
     <div class="product-body">
-      <div class="product-cat">${p.category || ''}${conditionTag}${distanceTag}</div>
+      <div class="product-cat">${p.category || ''}</div>
       <div class="product-title">${p.name}</div>
       <div class="product-bottom">
         <div class="product-price">${price}</div>

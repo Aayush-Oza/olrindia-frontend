@@ -877,13 +877,6 @@
   flex-shrink: 0;
 }
 
-.product-condition,
-.product-distance {
-  font-size: 11px;
-  color: var(--c-ink-faint);
-  margin-left: 6px;
-}
-
 /* ── Auth modal ──────────────────────────────────────────────── */
 .auth-overlay {
   position: fixed;

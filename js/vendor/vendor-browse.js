@@ -122,7 +122,7 @@ function vsProductCardHTML(p) {
   <a class="product-card" href="/product/${p.share_slug}">
     ${img}${badge}
     <div class="product-body">
-      <div class="product-cat">${p.category || ''}${conditionTag}${distanceTag}</div>
+      <div class="product-cat">${p.category || ''}</div>
       <div class="product-title">${p.name}</div>
       <div class="product-bottom">
         <div class="product-price">${price}</div>

@@ -425,13 +425,10 @@ function _bsIsAreaPriceLabel(label) {
 
 function bsBuildPriceLabel(p) {
   if (p.category === 'Properties' || p.category === 'Warehouse & Storage' ||
-      p.area_value || p.area_unit || p.total_price || p.price_per_area) {
+    p.area_value || p.area_unit || p.total_price || p.price_per_area) {
     if (p.total_price || p.price_val && p.price_label?.startsWith('total')) {
       const value = p.total_price || p.price_val;
-      const label = p.price_label || (
-        p.area_value && p.area_unit ? `total (${p.area_value} ${p.area_unit})` : 'total'
-      );
-      return `₹${value} <span>${label}</span>`;
+      return `₹${value}`;
     }
     if (p.price_per_area || p.price_val && p.price_label?.startsWith('per ')) {
       const value = p.price_per_area || p.price_val;
@@ -995,7 +992,7 @@ function _initCityAutocomplete() {
 
 // ── Bind all filter-related events ────────────────────────────
 function _bindFilterEvents() {
-    document.getElementById(cfg.filterBtnId)?.addEventListener('click', () => {
+  document.getElementById(cfg.filterBtnId)?.addEventListener('click', () => {
     bsSyncFilterSheetUI();
     bsOpenFilterSheet();
     _initCityAutocomplete();
