@@ -314,14 +314,14 @@ function renderListingChip(listingType) {
 function renderPricing(p) {
   let ph = '';
   if (p.category === 'Properties' || p.category === 'Warehouse & Storage') {
-    if (p.area_value && p.area_unit) {
+        if (p.area_value && p.area_unit) {
       ph += priceRow('Area', `${p.area_value} ${p.area_unit}`);
-    }
-    if (p.total_price) {
-      ph += priceRow('Total price', `₹${p.total_price}`);
     }
     if (p.price_per_area) {
       ph += priceRow(`Per ${p.area_unit || 'unit'}`, `₹${p.price_per_area}`);
+    }
+    if (p.total_price) {
+      ph += priceRow('Total price', `₹${p.total_price}`);
     }
 
     // Fallback for listings created before area-pricing existed on this
