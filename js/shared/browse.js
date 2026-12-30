@@ -198,12 +198,40 @@ function bsSyncAreaCategoryFilter(category) {
   }
 }
 
+function bsSyncFilterSheetUI() {
+  document.getElementById(cfg.filterCategoryId).value = bsActiveFilters.category;
+  const dropdown = document.getElementById('filterCategoryDropdown');
+  const label = document.getElementById('filterCategoryLabel');
+  if (dropdown) {
+    dropdown.querySelectorAll('.filter-custom-select-option').forEach(o =>
+      o.classList.toggle('active', o.dataset.value === bsActiveFilters.category));
+    const match = dropdown.querySelector(
+      `.filter-custom-select-option[data-value="${CSS.escape(bsActiveFilters.category)}"]`
+    );
+    if (label) label.textContent = match ? match.textContent : 'All categories';
+  }
+
+  document.getElementById(cfg.filterCityId).value = bsActiveFilters.city;
+
+  document.querySelectorAll(cfg.priceTypeBtnSelector).forEach(b =>
+    b.classList.toggle('active', b.dataset.type === bsActiveFilters.priceType));
+
+  const condEl = document.getElementById(cfg.filterConditionId);
+  if (condEl) condEl.value = bsActiveFilters.condition;
+
+  document.getElementById(cfg.filterPriceMinId).value =
+    bsActiveFilters.priceMin > 0 ? bsActiveFilters.priceMin : '';
+  document.getElementById(cfg.filterPriceMaxId).value =
+    bsActiveFilters.priceMax < Infinity ? bsActiveFilters.priceMax : '';
+  bsResetPriceHint();
+
+  bsSyncAreaCategoryFilter(bsActiveFilters.category);
+}
+
 // ── Category dropdown ─────────────────────────────────────────
 function bsPopulateCategoryDropdown(categories) {
   bsAreaCategories = new Set(
-    (categories || [])
-      .filter(c => c.uses_area_pricing || c.name === 'Properties' || c.name === 'Warehouse & Storage')
-      .map(c => c.name)
+    (categories || []).filter(c => c.uses_area_pricing).map(c => c.name)
   );
   bsCategoryRentTypes = Object.fromEntries(
     (categories || []).map(c => [c.name, c.rent_price_types || []])
@@ -569,6 +597,7 @@ function bsCloseFilterSheet() {
   document.getElementById(cfg.filterOverlayId).classList.remove('open');
   document.getElementById('fabListBtn')?.classList.add('visible'); // ← fix
   _destroyCityAutocomplete();
+  bsSyncFilterSheetUI();
 }
 
 // ── Homepage shell ────────────────────────────────────────────
@@ -966,7 +995,8 @@ function _initCityAutocomplete() {
 
 // ── Bind all filter-related events ────────────────────────────
 function _bindFilterEvents() {
-  document.getElementById(cfg.filterBtnId)?.addEventListener('click', () => {
+    document.getElementById(cfg.filterBtnId)?.addEventListener('click', () => {
+    bsSyncFilterSheetUI();
     bsOpenFilterSheet();
     _initCityAutocomplete();
   });

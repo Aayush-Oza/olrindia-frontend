@@ -424,23 +424,9 @@ function buildRelatedCard(p, listingType) {
       ? `<span class="vendor-badge badge-growth">✓ Verified</span>`
       : '';
 
-  let priceHtml = '';
-  if (p.category === 'Properties' || p.category === 'Warehouse & Storage') {
-    priceHtml = buildPriceLabel(p, '')
-      ? `<div class="product-price">${buildPriceLabel(p, '')}</div>`
-      : '';
-  } else if (listingType === 'sell') {
-    priceHtml = p.selling_price
-      ? `<div class="product-price">₹${p.selling_price}</div>` : '';
-  } else {
-    const rentVal = p.rent_per_day || p.rent_per_hour || p.rent_per_month || p.rent_per_km;
-    const rentLabel = p.rent_per_day ? '/day'
-      : p.rent_per_hour ? '/hr'
-        : p.rent_per_month ? '/mo'
-          : p.rent_per_km ? '/km' : '';
-    priceHtml = rentVal
-      ? `<div class="product-price">₹${rentVal}<span>${rentLabel}</span></div>` : '';
-  }
+    const priceHtml = p.price_val
+    ? `<div class="product-price">${bsBuildPriceLabel(p)}</div>`
+    : '';
 
   const locHtml = (p.city || p.vendor_city)
     ? `<div class="product-loc">

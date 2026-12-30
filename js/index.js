@@ -122,13 +122,19 @@ function productCardHTML(p) {
     : p.vendor_badge === 'verified'
       ? `<span class="vendor-badge badge-growth">✓ Verified</span>`
       : '';
+  const conditionTag = (p.listing_type === 'sell' && p.condition)
+    ? `<span class="product-condition">${bsConditionLabel(p.condition)}</span>`
+    : '';
+  const distanceTag = (p.distance_km != null)
+    ? `<span class="product-distance">${p.distance_km} km away</span>`
+    : '';
 
   return `
   <a class="product-card" href="/product/${p.share_slug}">
     ${img}${badge}
     <button class="product-wish-btn" onclick="event.preventDefault();event.stopPropagation();handleWish(this,${p.id})" title="Save to wishlist">♡</button>
     <div class="product-body">
-      <div class="product-cat">${p.category || ''}</div>
+      <div class="product-cat">${p.category || ''}${conditionTag}${distanceTag}</div>
       <div class="product-title">${p.name}</div>
       <div class="product-bottom">
         <div class="product-price">${price}</div>
