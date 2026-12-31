@@ -829,8 +829,27 @@ function hideVendorChrome() {
 }
 
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted && currentProduct) loadWishStatus();
+  if (event.persisted && currentProduct) {
+    loadWishStatus();
+    refreshRelatedWishButtons();
+  }
 });
+
+async function refreshRelatedWishButtons() {
+  if (!isLoggedIn() || sessionStorage.getItem('olr_vendor')) return;
+  relatedWishedIds.clear();
+  const res = await apiRequest('/auth/user/wishlist', 'GET');
+  if (res.success) res.wishlist.forEach(w => relatedWishedIds.add(w.product_id));
+
+  document.querySelectorAll('#relatedGrid .product-wish-btn').forEach(btn => {
+    const match = btn.getAttribute('onclick')?.match(/toggleRelatedWish\(this,(\d+)\)/);
+    if (!match) return;
+    const pid = parseInt(match[1]);
+    const wished = relatedWishedIds.has(pid);
+    btn.classList.toggle('active', wished);
+    btn.textContent = wished ? '♥' : '♡';
+  });
+}
 
 /* ── Admin ───────────────────────────────────────────────── */
 let isAdminView = false;

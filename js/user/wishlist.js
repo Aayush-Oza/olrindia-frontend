@@ -33,11 +33,12 @@ function productCardHTML(p) {
     : p.vendor_badge === 'verified'
       ? `<span class="vendor-badge badge-growth">✓ Verified</span>`
       : '';
+  const productUrl = p.share_slug ? `/product/${p.share_slug}` : '#';
   return `
-    <div class="product-card" onclick="openProduct('${p.share_slug}','${p.category || ''}','${p.city || ''}')">
+    <a class="product-card" href="${productUrl}">
       ${img}
       ${badge}
-      <button class="product-wish-btn ${wished ? 'active' : ''}" onclick="event.stopPropagation();toggleWish(this,${p.id})" title="Save to wishlist">${wished ? '♥' : '♡'}</button>
+      <button class="product-wish-btn ${wished ? 'active' : ''}" onclick="event.preventDefault();event.stopPropagation();toggleWish(this,${p.id})" title="Remove from wishlist">${wished ? '♥' : '♡'}</button>
       <div class="product-body">
         <div class="product-cat">${p.category || ''}</div>
         <div class="product-title">${p.name}</div>
@@ -49,7 +50,7 @@ function productCardHTML(p) {
           </div>
         </div>
       </div>
-    </div>`;
+    </a>`;
 }
 
 // ── Wishlist badge ────────────────────────────────────────────
